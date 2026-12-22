@@ -10,4 +10,4 @@ To zbudowana wersja, składana automatycznie z osobnego repozytorium, więc zmia
 
 ## Licencje
 
-Nagrania instrumentów: [licenses/SAMPLES.md](licenses/SAMPLES.md). Kroje Archivo i Bravura: SIL Open Font License 1.1, treść w folderze `licenses`.
+Nagrania instrumentów: [licenses/SAMPLES.md](licenses/SAMPLES.md). Kroje Archivo i Bravura: SIL Open Font License 1.1, treść w folderze `licenses`. Taby z plików czyta biblioteka alphaTab 1.9.0 (Mozilla Public License 2.0, bez zmian w kodzie): źródła na https://github.com/CoderLine/alphaTab, treść licencji w [licenses/alphaTab-MPL.txt](licenses/alphaTab-MPL.txt).
