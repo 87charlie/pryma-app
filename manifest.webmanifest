@@ -1,10 +1,10 @@
 {
   "name": "Pryma",
   "short_name": "Pryma",
-  "description": "Gryf, klawiatura i pięciolinia jako jeden instrument.",
+  "description": "Pianino i gitara: krótka stacja teorii i od razu granie.",
   "lang": "pl",
   "id": "./",
-  "start_url": "./#dzis",
+  "start_url": "./#linie",
   "scope": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
@@ -17,7 +17,7 @@
     { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Scena", "url": "./#scena" },
-    { "name": "Covery", "url": "./#covery" }
+    { "name": "Swobodne granie", "url": "./#swobodne" },
+    { "name": "Jam", "url": "./#jam" }
   ]
 }
