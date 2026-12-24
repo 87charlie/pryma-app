@@ -1,6 +1,6 @@
 /* Pryma bez internetu: cała aplikacja to jeden plik, więc trzymamy go w pamięci
    podręcznej i otwieramy od ręki. Nowa wersja pobiera się w tle. */
-const NAME = 'pryma-f1dcc05fa70e';
+const NAME = 'pryma-35ab66b665d0';
 const FILES = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(
