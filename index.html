@@ -390,17 +390,7 @@ input[type='range']::-moz-range-thumb {
   max-width: 1360px;
   margin: 0 auto;
 }
-.work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.deck {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 470px);
-  gap: 12px;
-  align-items: stretch;
-}
+
 .panel {
   background: var(--panel);
   border-radius: var(--r);
@@ -421,23 +411,7 @@ input[type='range']::-moz-range-thumb {
     color: var(--text);
   }
 }
-.p-body {
-  padding: 14px var(--pad) 12px;
-  flex: 1;
-  display: grid;
-  gap: 9px;
-  align-content: start;
-}
-.p-body > p {
-  max-width: 84ch;
-  color: var(--mut);
-}
-.p-body > p strong {
-  color: var(--text);
-}
-.p-body > p .nn {
-  color: var(--text);
-}
+
 .ask {
   display: grid;
   gap: 10px;
@@ -478,16 +452,6 @@ input[type='range']::-moz-range-thumb {
   width: 11px;
   height: 11px;
   background: currentColor;
-}
-.staffbox {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-}
-.staffbox .paper {
-  width: 100%;
-  flex: 1;
 }
 
 /* papier nutowy: jedyna jasna płaszczyzna, tak jak na pulpicie pianina */
@@ -542,17 +506,12 @@ input[type='range']::-moz-range-thumb {
   fill: #17181a;
   opacity: 0.12;
 }
-.hov {
-  opacity: 0.35;
-  pointer-events: none;
-}
+
 .wide svg {
   max-height: none;
   touch-action: pan-x;
 }
-.widebox:empty {
-  display: none;
-}
+
 .tabname {
   font-size: 13px;
   font-weight: 760;
@@ -591,41 +550,7 @@ input[type='range']::-moz-range-thumb {
   border-radius: var(--r);
   padding: 8px 12px 10px;
 }
-.m-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 34px;
-  padding: 0 4px 4px;
-}
-.m-bar .seg {
-  margin-left: auto;
-}
-.readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  font-size: 14.5px;
-  color: var(--mut);
-  font-feature-settings: 'tnum';
-}
-.ro-note {
-  font-size: 21px;
-  font-weight: 760;
-  font-stretch: 122%;
-  color: var(--ivory);
-  line-height: 1.1;
-}
-.ro-idle {
-  color: var(--dim);
-}
-.ro-deg {
-  color: var(--text);
-}
-.ro-deg .dg {
-  margin-right: 7px;
-}
+
 .fb-scroll,
 .kb-scroll {
   overflow-x: auto;
@@ -875,27 +800,6 @@ input[type='range']::-moz-range-thumb {
   fill: #8b8f8f;
   font-size: 12px;
 }
-.threads {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.threads path {
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 1.3;
-  opacity: 0.5;
-  transition: opacity 0.6s;
-}
-.threads .main {
-  stroke-width: 2.6;
-  opacity: 0.95;
-}
-.threads .out {
-  opacity: 0;
-}
 
 /* ---- mikser stopni i suwak ---- */
 .track {
@@ -980,41 +884,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---- akordy, forma, utwory ---- */
-.bargrid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 4px;
-  width: 100%;
-  max-width: 640px;
-}
-.bargrid span {
-  background: #141618;
-  color: var(--mut);
-  border-radius: 3px;
-  padding: 4px;
-  text-align: center;
-  font-weight: 660;
-  font-size: 14.5px;
-  white-space: nowrap;
-}
-.bargrid .on {
-  background: var(--ivory);
-  color: #131416;
-}
-.posbox {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-.posbox + .seg {
-  margin-left: 0 !important;
-}
-.p-body > .seg {
-  justify-self: start;
-  max-width: 100%;
-  overflow-x: auto;
-}
+
 .hook {
   color: var(--mut);
   font-size: 15px;
@@ -1117,6 +987,7 @@ input[type='range']::-moz-range-thumb {
   color: var(--mut);
   max-width: 60ch;
 }
+
 .opt {
   display: flex;
   gap: 11px;
@@ -1172,21 +1043,11 @@ input[type='range']::-moz-range-thumb {
   }
 }
 @media (max-width: 900px) {
-  .deck {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .deck {
-    gap: 10px;
-  }
   .paper svg {
     max-height: 220px;
   }
 }
 @media (max-width: 640px) {
-  .posbox {
-    margin-left: 0;
-    flex-wrap: wrap;
-  }
   #view {
     padding: 10px 10px 24px;
   }
@@ -1198,9 +1059,7 @@ input[type='range']::-moz-range-thumb {
     width: 100%;
     gap: 7px;
   }
-  .m-bar {
-    flex-wrap: wrap;
-  }
+
   .tools {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1383,12 +1242,6 @@ input[type='range']::-moz-range-thumb {
   min-width: 0;
   flex: 1 1 180px;
 }
-.jm-key {
-  display: grid;
-  grid-template-columns: minmax(210px, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-}
 .mut {
   color: var(--mut);
 }
@@ -1404,101 +1257,6 @@ input[type='range']::-moz-range-thumb {
   border-radius: var(--r);
   padding: 10px 12px;
   resize: vertical;
-}
-.jm {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 20px;
-  align-content: start;
-}
-.jm-l,
-.jm-r {
-  display: grid;
-  gap: 11px;
-  align-content: start;
-}
-.jm .xl {
-  justify-self: start;
-}
-.jm-big {
-  display: flex;
-  gap: 28px;
-  align-items: baseline;
-}
-.jm-now b {
-  font-size: 54px;
-  font-stretch: 115%;
-  font-weight: 760;
-  line-height: 1;
-}
-.jm-next b {
-  font-size: 30px;
-  font-weight: 700;
-  color: var(--mut);
-}
-.jm-big small {
-  display: block;
-  color: var(--mut);
-  font-size: 14px;
-  margin-bottom: 3px;
-}
-.jm-aim {
-  font-size: 15.5px;
-  color: var(--mut);
-}
-.jm-turn {
-  font-weight: 720;
-  font-size: 19px;
-  min-height: 0;
-}
-.jm-turn:empty {
-  display: none;
-}
-[data-turn='me'] {
-  outline: 3px solid var(--ivory);
-  outline-offset: -3px;
-}
-.jm-rep {
-  display: grid;
-  gap: 5px;
-  font-size: 15.5px;
-}
-.jm-rep:empty {
-  display: none;
-}
-.jm-sol {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.jm-sol[hidden] {
-  display: none;
-}
-.jm-under {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  align-items: center;
-  justify-content: space-between;
-}
-.jm-strip {
-  display: flex;
-  gap: 4px;
-  flex: 1 1 420px;
-}
-.jm-strip span {
-  flex: 1;
-  text-align: center;
-  padding: 6px 4px;
-  background: var(--panel);
-  border-radius: 3px;
-  font-weight: 660;
-  color: var(--mut);
-  white-space: nowrap;
-}
-.jm-strip .on {
-  background: var(--ivory);
-  color: #131416;
 }
 .mark.aim .ring {
   fill: none;
@@ -1529,6 +1287,25 @@ select {
   font: inherit;
   max-width: 100%;
 }
+.tappad {
+  width: 100%;
+  max-width: 760px;
+  height: 92px;
+  border: 2px dashed var(--line);
+  border-radius: var(--r);
+  background: #1c1e20;
+  color: var(--mut);
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.tappad.hit {
+  background: var(--ivory);
+  color: #131416;
+  border-style: solid;
+}
 .ptabbox {
   padding: 6px;
 }
@@ -1557,55 +1334,9 @@ select {
 .ptab {
   max-height: 150px !important;
 }
-@media (max-width: 900px) {
-  .jm {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 640px) {
-  .jm-key {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .jm-now b {
-    font-size: 44px;
-  }
-}
 
-/* ------------------------------------------------------------------ zadania etapu 2 */
-[data-task='spisz'] .staffbox,
-[data-task='tap'] .staffbox,
-[data-task='tap'] .mirrors,
-[data-task='go'] .staffbox,
-[data-task='go'] .mirrors,
-[data-task='which'] .staffbox,
-[data-task='which'] .mirrors {
-  display: none;
-}
-[data-task='spisz'] .deck,
-[data-task='tap'] .deck,
-[data-task='go'] .deck,
-[data-task='which'] .deck {
-  grid-template-columns: minmax(0, 1fr);
-}
-.tappad {
-  width: 100%;
-  max-width: 760px;
-  height: 92px;
-  border: 2px dashed var(--line);
-  border-radius: var(--r);
-  background: #1c1e20;
-  color: var(--mut);
-  font: inherit;
-  font-weight: 620;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-}
-.tappad.hit {
-  background: var(--ivory);
-  color: #131416;
-  border-style: solid;
-}
+/* ------------------------------------------------------------------ stukanie i taby */
+
 .ptabbox {
   justify-content: flex-start;
   padding: 8px 14px;
@@ -1616,9 +1347,7 @@ select {
   max-height: none !important;
   max-width: none;
 }
-.widebox .ptabbox {
-  overflow-x: auto;
-}
+
 @media (max-width: 640px) {
   .ptabbox .ptab {
     height: 150px;
@@ -1710,35 +1439,7 @@ a.btn {
 /* ------------------------------------------------------------------ wąskie ekrany
    Kolejność pod palcem: zadanie, gryf, na końcu papier. Papier idzie na górę
    tylko wtedy, gdy to on zadaje pytanie. Pusty nie zajmuje miejsca. */
-@media (max-width: 900px) {
-  .work {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .deck {
-    display: contents;
-  }
-  .work > .widebox {
-    order: 1;
-  }
-  .work > .mirrors {
-    order: 2;
-  }
-  .work .staffbox {
-    order: 3;
-  }
-  .work[data-task='read'] .staffbox,
-  .work[data-task='bridge'] .staffbox {
-    order: -1;
-  }
-  .work:not([data-task='bridge']) .staffbox:has(> [data-ink='none']:only-child) {
-    display: none;
-  }
-  .jamw.on .jm-l {
-    display: none;
-  }
-}
+
 @media (max-width: 640px) {
   #top {
     display: grid;
@@ -1765,13 +1466,11 @@ a.btn {
   .midi::before {
     margin-right: 0;
   }
-  .jm .chips,
   .pc-ctl {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .jm .chips > *,
   .pc-ctl > * {
     flex: none !important;
   }
@@ -1870,6 +1569,7 @@ a.btn {
   color: var(--text);
   font-feature-settings: 'tnum';
 }
+
 .gr .tappad {
   width: 100%;
 }
@@ -1948,50 +1648,15 @@ body {
 /* ------------------------------------------------------------------ tablet poziomo
    Gryf i klawisze stoją przy dolnej krawędzi, pod rękami. Przewija się to, co nad nimi. */
 @media (min-width: 901px) and (max-height: 960px) {
-  .work > .mirrors {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
-    box-shadow: 0 -10px 18px 4px var(--bg);
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
   #view {
     padding-top: 10px;
   }
-  #view:has(> .work) {
-    padding-bottom: 0;
-  }
-  .mirrors .m-bar {
-    min-height: 30px;
-    padding-bottom: 2px;
-  }
+
   /* „Dalej” zawsze pod kciukiem, nawet gdy tekst lekcji jest dłuższy */
   .panel {
     min-height: 0;
   }
-  .deck {
-    gap: 10px;
-    align-items: start;
-  }
-  .deck .paper svg {
-    max-height: 250px;
-  }
-  .deck:has(> .staffbox > [data-ink='none']:only-child) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* jam: wielki akord zamiast pustego papieru */
-  .jamw .staffbox {
-    display: none;
-  }
-  .jamw .deck {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .jamw.on .jm-l {
-    display: none;
-  }
-  .jamw.on .jm {
-    grid-template-columns: minmax(0, 1fr);
-  }
+
   /* przepisywanie z filmu: palec chodzi po gryfie, klawisze pokażą się w „Zrozum” */
 }
 
@@ -2306,14 +1971,6 @@ body {
   }
 }
 
-/* na niskim ekranie w Jamie liczy się gryf; klawisze wracają, gdy jest na nie miejsce */
-@media (min-width: 901px) and (max-height: 899px) {
-  .v-jam .mirrors .gap,
-  .v-jam .mirrors .kb-scroll {
-    display: none;
-  }
-}
-
 /* ================================================================== dwie linie */
 #top .tools {
   margin-left: auto;
@@ -2490,7 +2147,8 @@ body {
 
 /* ================================================================== stacja */
 #view.v-stacja,
-#view.v-granie {
+#view.v-granie,
+#view.v-jam {
   padding: 0;
   max-width: none;
 }
@@ -3487,6 +3145,7 @@ body {
 .so-t small {
   order: 2;
   font-size: 15px;
+  white-space: nowrap;
   color: var(--dim);
 }
 .so-t b {
@@ -3539,6 +3198,95 @@ body {
 }
 .so-i.ty {
   border-color: var(--ivory);
+}
+
+/* ---- jam: podkład, tonacja, tempo ---- */
+.v-jam .st-seg i {
+  visibility: hidden;
+}
+.e-jam {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  overflow-y: auto;
+}
+.jm-p {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.jm-k {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-height: 76px;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jm-k b {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 680;
+}
+.jm-k small {
+  font-size: 15px;
+  color: var(--mut);
+}
+.jm-k[aria-pressed='true'] {
+  border-color: var(--ivory);
+  background: var(--raise);
+}
+.jm-o {
+  min-height: 84px;
+  max-width: 62ch;
+  font-size: 18px;
+}
+.jm-o p + p {
+  margin-top: 4px;
+  color: var(--mut);
+}
+.jm-u {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 480px);
+  gap: 20px 44px;
+  align-items: center;
+}
+.jm-u .rootpick {
+  height: 118px;
+  max-width: none;
+}
+.jm-u .rootpick button {
+  font-size: 17px;
+}
+.jm-u .rootpick .b {
+  font-size: 14px;
+}
+.jm-t {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 14px;
+  font-size: 18px;
+  font-feature-settings: 'tnum';
+}
+.jm-t input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  min-height: 48px;
+}
+.jm-t output {
+  font-weight: 680;
+}
+@media (max-width: 700px) {
+  .jm-u {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---- po rozdziale umiem ---- */
@@ -3932,7 +3680,7 @@ body {
 }
 
 </style>
-<meta name="pryma-site" content="898a2cc9216d">
+<meta name="pryma-site" content="f1dcc05fa70e">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1d1f21">
 <link rel="manifest" href="manifest.webmanifest">
@@ -7742,158 +7490,6 @@ body {
     return y;
   }
 
-  /* ------------------------------------------------------------------ pięciolinia interaktywna */
-  P.Staff = function (opts = {}) {
-    const W = opts.width || 470,
-      H = 214,
-      sp = 9.4;
-    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'staff', role: 'img', 'aria-label': 'Pięciolinia' });
-    const bg = s('g'),
-      body = s('g'),
-      liveG = s('g'),
-      hov = s('g', { class: 'hov' });
-    [bg, body, liveG, hov].forEach(g => svg.appendChild(g));
-    const el = h('div', { class: 'paper' }, svg);
-    let c = { mode: 'grand', sig: 0, cols: [] },
-      staves = [],
-      x0 = 0,
-      live = null;
-    function layout() {
-      const mk = (cl, yb) => Stave(cl, yb, sp);
-      staves = c.mode === 'grand' ? [mk('treble', 86), mk('bass', 86 + sp * 4 + 48)] : [mk(c.mode, 118)];
-      clear(bg);
-      const left = 16,
-        right = W - 12;
-      let xs = staves.map(st => {
-        st.draw(bg, left, right);
-        let x = st.drawClef(bg, left + 7);
-        return st.drawSig(bg, x, c.sig || 0);
-      });
-      x0 = Math.max(...xs) + sp * 1.2;
-      const top = staves[0].yBottom - 4 * sp,
-        bot = staves[staves.length - 1].yBottom;
-      bg.appendChild(s('line', { x1: left, x2: left, y1: top, y2: bot, class: 'bar' }));
-      bg.appendChild(s('line', { x1: right, x2: right, y1: top, y2: bot, class: 'bar' }));
-      if (c.mode === 'grand') {
-        const k = (bot - top) / 997;
-        bg.appendChild(s('path', { d: G.brace.d, transform: `translate(${left - 11},${bot}) scale(${k * 0.92},${-k})`, class: 'ink' }));
-      }
-    }
-    const staveFor = (pitch, force) =>
-      staves.length === 1 ? staves[0] : force === 'bass' || (!force && T.pitchMidi(pitch) < 60) ? staves[1] : staves[0];
-    function draw() {
-      clear(body);
-      const n = c.cols.length,
-        right = W - 12 - (c.live === false ? 14 : 58),
-        step = n > 1 ? Math.min(46, (right - x0) / (n - 0.4)) : 0;
-      const state = {};
-      c.xs = [];
-      c.cols.forEach((col, i) => {
-        const x = x0 + (n > 1 ? step * (i + 0.45) : Math.min(70, (right - x0) / 2));
-        c.xs.push(x);
-        const g = s('g', { class: 'col' + (col.state ? ' ' + col.state : '') });
-        body.appendChild(g);
-        let pd = null,
-          sh = false;
-        col.notes
-          .slice()
-          .sort((a, b) => T.diatonic(a.pitch) - T.diatonic(b.pitch))
-          .forEach(nn => {
-            const st = staveFor(nn.pitch, nn.clef),
-              dd = T.diatonic(nn.pitch);
-            sh = pd != null && dd - pd === 1 && !sh;
-            pd = dd;
-            drawHead(g, st, x + (sh ? gw(col.head || 'nhWhole', sp) * 0.96 : 0), nn.pitch, {
-              head: col.head || 'nhWhole',
-              color: nn.ink || nn.color,
-              acc: accidentalFor(nn.pitch, c.sig || 0, state),
-            });
-          });
-        if (col.label)
-          g.appendChild(
-            s(
-              'text',
-              {
-                x,
-                y: H - 6,
-                'text-anchor': 'middle',
-                class: 'lab',
-                style: col.labInk || (col.notes[0] && col.notes[0].ink) ? 'fill:' + (col.labInk || col.notes[0].ink) : null,
-              },
-              col.label,
-            ),
-          );
-        if (col.cursor) g.insertBefore(s('rect', { x: x - 15, y: 10, width: 30, height: H - 20, rx: 3, class: 'cursor' }), g.firstChild);
-      });
-      if (c.live !== false) {
-        const top = staves[0].yBottom - 4 * sp,
-          bot = staves[staves.length - 1].yBottom;
-        body.appendChild(s('line', { x1: W - 60, x2: W - 60, y1: top, y2: bot, class: 'bar thin' }));
-      }
-      drawLive();
-    }
-    function drawLive() {
-      clear(liveG);
-      if (!live || c.live === false) return;
-      const st = staveFor(live.pitch);
-      drawHead(liveG, st, W - 31, live.pitch, { head: 'nhWhole', color: live.ink, acc: accidentalFor(live.pitch, c.sig || 0, null) });
-    }
-    /* kliknięcie w papier = dźwięk z uwzględnieniem znaków przy kluczu */
-    function locate(ev) {
-      const b = svg.getBoundingClientRect(),
-        y = ((ev.clientY - b.top) / b.height) * H,
-        x = ((ev.clientX - b.left) / b.width) * W;
-      if (x < x0 - 6) return null;
-      let st = staves[0];
-      if (staves.length === 2 && y > (staves[0].yBottom + staves[1].yBottom - 4 * sp) / 2) st = staves[1];
-      const written = st.c.bottom + Math.round((st.yBottom - y) / (sp / 2)),
-        dia = written - st.c.shift;
-      if (written < st.c.bottom - 8 || written > st.c.bottom + 15) return null;
-      const step = T.mod(dia, 7),
-        oct = Math.floor(dia / 7),
-        alt = T.sigAlter(step, c.sig || 0),
-        lof = [0, 2, 4, -1, 1, 3, 5][step] + 7 * alt;
-      return { pitch: { lof, oct }, st, x };
-    }
-    svg.addEventListener('pointermove', ev => {
-      clear(hov);
-      if (ev.pointerType !== 'mouse' || !api.onPress) return;
-      const p = locate(ev);
-      if (p) drawHead(hov, p.st, p.x, p.pitch, { head: 'nhWhole' });
-    });
-    svg.addEventListener('pointerleave', () => clear(hov));
-    svg.addEventListener('pointerdown', ev => {
-      if (ev.button || !api.onPress) return;
-      const p = locate(ev);
-      if (p) api.onPress({ midi: T.pitchMidi(p.pitch), pitch: p.pitch });
-    });
-    const api = {
-      el,
-      svg,
-      onPress: null,
-      set(next) {
-        c = Object.assign({ mode: 'grand', sig: 0, cols: [] }, next);
-        el.dataset.ink = !c.cols.length ? 'none' : c.auto ? 'scale' : 'own';
-        layout();
-        draw();
-      },
-      live(pitch, ink) {
-        live = pitch ? { pitch, ink } : null;
-        drawLive();
-      },
-      get mode() {
-        return c.mode;
-      },
-      redraw() {
-        layout();
-        draw();
-      },
-    };
-    layout();
-    draw();
-    return api;
-  };
-
   /* ------------------------------------------------------------------ rytm -> grupy, pauzy, belki */
   const DUR = {
     1: ['nhBlack', 2, 0],
@@ -9440,7 +9036,7 @@ body {
     linie: {}, // postęp obu linii, prowadzi go 32-stacje
     czyta: {}, // nuty czytane na nowych taktach
     karty: [], // zagrane karty, żeby nie wracały
-    settings: { notation: 'int', frets: 22, tone: 'crunch', volume: 0.8, labels: 'deg', threads: true, midiEcho: false, zapas: null },
+    settings: { notation: 'int', frets: 22, tone: 'crunch', volume: 0.8, midiEcho: false, zapas: null },
     lessons: {},
     songs: {},
     pieces: {},
@@ -9918,421 +9514,6 @@ body {
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
-<script data-module="22-trio.js">
-/* ============================================================================
-   Pryma / trzy lustra. Gryf, klawiatura i pięciolinia jako jeden instrument:
-   dźwięk zagrany w dowolnym miejscu zapala się we wszystkich pozostałych.
-   ========================================================================== */
-(function (P) {
-  'use strict';
-  const { h, s, clear, segmented } = P.U,
-    T = P.T,
-    N = P.N,
-    S = P.Store;
-
-  P.Trio = function (opts = {}) {
-    const fb = P.Fretboard({ frets: S.s.frets }),
-      kb = P.Keyboard(),
-      st = P.Staff({ width: 470 });
-    const threads = s('svg', { class: 'threads', 'aria-hidden': 'true' });
-    const readout = h('div', { class: 'readout', 'aria-live': 'polite' });
-    const labelSeg = segmented(
-      [
-        ['deg', 'Stopnie', 'Pokaż stopnie względem prymy'],
-        ['name', 'Nazwy', 'Pokaż nazwy dźwięków'],
-        ['none', 'Bez podpisów', 'Same kolory'],
-      ],
-      S.s.labels,
-      v => {
-        S.set('labels', v);
-        redraw();
-      },
-      'Podpisy na kropkach',
-    );
-    const mirrors = h(
-      'div',
-      { class: 'mirrors' },
-      h('div', { class: 'm-bar' }, readout, labelSeg),
-      fb.el,
-      h('div', { class: 'gap' }),
-      kb.el,
-      threads,
-    );
-    /* na tablecie gryf stoi przy dolnej krawędzi; reszta ekranu musi znać jego wysokość */
-    const size =
-      window.ResizeObserver && new ResizeObserver(() => document.documentElement.style.setProperty('--mh', mirrors.offsetHeight + 'px'));
-    if (size) size.observe(mirrors);
-    let ctx = { root: null, mode: null, dots: 'none', window: null, strings: null, labels: null, staff: 'auto' },
-      threadTimer = 0;
-    const api = { fb, kb, st, mirrors, el: mirrors, staffEl: st.el, onInput: null, mute: false, showThreads: true };
-
-    const rootPc = () => T.lofToPc(ctx.root);
-    const labelMode = () => ctx.labels || S.s.labels;
-    function info(midi, prefer) {
-      if (ctx.root == null) {
-        const pc = T.mod(midi, 12),
-          lof = prefer != null ? prefer : T.PC_SHARP[pc];
-        return { midi, deg: null, lof, pitch: T.spellMidi(midi, lof), inScale: true };
-      }
-      return P.Mode.describe(midi, ctx.root, ctx.mode);
-    }
-    const colorOf = i => (i.deg ? P.color(i.deg) : 'var(--ivory)'),
-      inkOf = i => (i.deg ? P.ink(i.deg) : '#111');
-    const label = i => {
-      const m = labelMode();
-      return m === 'none'
-        ? ''
-        : m === 'deg' && i.deg
-          ? N.deg(i.deg)
-          : ctx.root == null && !T.isNatural(T.mod(i.midi, 12))
-            ? N.name(i.lof)
-            : N.name(i.lof);
-    };
-
-    /* na telefonie gryf i klawisze przewijają się same tam, gdzie dzieje się zadanie; raz na zmianę, żeby nie wyrywać spod palca */
-    let seen = '';
-    function view(frets, midis) {
-      const k = midis && midis.length ? [Math.min(...midis), Math.max(...midis)] : null,
-        key = JSON.stringify([frets, k]);
-      if (key === seen) return;
-      seen = key;
-      setTimeout(() => {
-        if (frets) fb.reach(frets[0], frets[1]);
-        if (k) kb.reach(k[0], k[1]);
-      }, 30);
-    }
-    /* zestaw kropek z kontekstu */
-    function scaleDots() {
-      const out = [],
-        pc = rootPc(),
-        [a, b] = ctx.window || [0, fb.frets];
-      for (let str = 1; str <= 6; str++) {
-        if (ctx.strings && !ctx.strings.includes(str)) continue;
-        for (let f = a; f <= Math.min(b, fb.frets); f++) {
-          const m = T.fretMidi(str, f),
-            d = P.Mode.degree(ctx.mode, m, pc);
-          if (!d || (ctx.only && !ctx.only.includes(d))) continue;
-          const i = info(m),
-            nmb = T.degNumber(d),
-            dup = ctx.mode.deg.filter(x => T.degNumber(x) === nmb).length > 1;
-          const oct = Math.floor((m - pc) / 12);
-          /* pryma w id: zmiana trybu przesuwa kropki o próg, zmiana prymy (akordu) tylko je przekolorowuje */
-          out.push({
-            id: `${pc}-${str}-${dup ? d : nmb}-${oct}`,
-            s: str,
-            f,
-            midi: m,
-            label: label(i),
-            color: colorOf(i),
-            root: d === '1',
-            dim: !!ctx.focus && !ctx.focus.includes(d),
-          });
-        }
-      }
-      return out;
-    }
-    function redraw() {
-      labelSeg.style.display = ctx.labels || ctx.root == null || ctx.dots === 'none' ? 'none' : '';
-      let dots = [],
-        keys = [];
-      if (ctx.dots === 'scale' && ctx.root != null) {
-        dots = scaleDots();
-        const pc = rootPc(),
-          hand = ctx.window || ctx.strings ? new Set(dots.map(d => d.midi)) : null;
-        for (let m = kb.LO; m <= kb.HI; m++) {
-          const d = P.Mode.degree(ctx.mode, m, pc);
-          if (d && (!ctx.only || ctx.only.includes(d))) {
-            const i = info(m);
-            if (hand && !hand.has(m)) continue;
-            keys.push({
-              midi: m,
-              label: label(i),
-              color: colorOf(i),
-              ink: inkOf(i),
-              root: d === '1',
-              dim: !!ctx.focus && !ctx.focus.includes(d),
-            });
-          }
-        }
-        const hs = hand ? [...hand] : null;
-        view(ctx.window, hs && hs.length ? hs : null);
-        kb.span(hs && hs.length ? [Math.min(...hs), Math.max(...hs)] : null);
-      } else if (Array.isArray(ctx.dots)) {
-        const seen = new Set();
-        ctx.dots.forEach(d => {
-          const m = d.midi != null ? d.midi : T.fretMidi(d.s, d.f),
-            i = info(m, d.lof);
-          if (d.s)
-            dots.push({
-              s: d.s,
-              f: d.f,
-              label: d.label != null ? d.label : label(i),
-              color: d.color || colorOf(i),
-              root: i.deg === '1',
-              ghost: d.ghost,
-              dim: d.dim,
-            });
-          if (!seen.has(m) && !d.noKey) {
-            seen.add(m);
-            keys.push({
-              midi: m,
-              label: d.label != null ? d.label : label(i),
-              color: d.color || (i.deg ? colorOf(i) : '#fffaf0'),
-              ink: inkOf(i),
-              root: i.deg === '1',
-              ghost: d.ghost,
-            });
-          }
-        });
-      }
-      if (ctx.dots !== 'scale') kb.span(null);
-      if (Array.isArray(ctx.dots)) {
-        const f = dots.map(d => d.f);
-        view(
-          ctx.window || (f.length ? [Math.min(...f), Math.max(...f)] : null),
-          keys.map(k => k.midi),
-        );
-      }
-      kb.fingers(ctx.fingers);
-      fb.setDots(dots);
-      kb.setDots(keys);
-      fb.region(ctx.window ? ctx.window[0] : null, ctx.window ? ctx.window[1] : 0, ctx.strings);
-      drawStaff();
-    }
-    /* pięciolinia: domyślnie jedna oktawa skali; jam podaje własną treść */
-    function drawStaff() {
-      if (ctx.staff && ctx.staff.cols) return st.set(ctx.staff);
-      if (ctx.dots === 'scale' && ctx.root != null && ctx.mode) {
-        const pc = rootPc(),
-          bass = ctx.staff === 'bass',
-          base = bass ? 40 + T.mod(pc - 4, 12) : 60 + pc,
-          cols = [];
-        const lofs = ctx.mode.deg.map(d => [d, ctx.root + T.degLof(d)]);
-        lofs.concat([['1', ctx.root]]).forEach(([d, lof], i) => {
-          const m = base + T.degSemi(d) + (i === lofs.length ? 12 : 0);
-          cols.push({
-            notes: [{ pitch: T.spellMidi(m, lof), ink: P.ink(d), clef: bass ? undefined : 'treble' }],
-            label: labelMode() === 'name' ? N.name(lof) : N.deg(d),
-          });
-        });
-        return st.set({ mode: 'grand', sig: ctx.root + ctx.mode.sig, cols, auto: true });
-      }
-      st.set({ mode: 'grand', sig: 0, cols: [] });
-    }
-    function setContext(next) {
-      ctx = Object.assign(
-        {
-          root: null,
-          mode: null,
-          dots: 'none',
-          window: null,
-          strings: null,
-          labels: null,
-          only: null,
-          focus: null,
-          fingers: null,
-          staff: 'auto',
-        },
-        next,
-      );
-      clearThreads();
-      st.live(null);
-      redraw();
-      say(null);
-    }
-    function update(next) {
-      Object.assign(ctx, next);
-      redraw();
-    }
-
-    /* opis ostatniego dźwięku */
-    function say(i) {
-      clear(readout);
-      if (!i) {
-        readout.appendChild(h('span', { class: 'ro-idle' }, 'Dotknij gryfu, klawiszy albo papieru'));
-        return;
-      }
-      const cnt = T.positions(i.midi, fb.frets).length;
-      readout.appendChild(h('b', { class: 'ro-note' }, N.full(i.pitch)));
-      if (N.style !== 'int') readout.appendChild(h('span', { class: 'ro-oct' }, N.polishOctave(i.pitch)));
-      if (i.deg)
-        readout.appendChild(
-          h('span', { class: 'ro-deg' }, h('i', { class: 'dg', style: { '--c': P.color(i.deg) } }, N.deg(i.deg)), P.T.INTERVALS[i.deg].pl),
-        );
-      readout.appendChild(h('span', { class: 'ro-hz' }, P.T.midiToFreq(i.midi).toFixed(1).replace('.', ',') + ' Hz'));
-      readout.appendChild(
-        h('span', { class: 'ro-pos' }, cnt ? P.U.plural(cnt, 'miejsce', 'miejsca', 'miejsc') + ' na gryfie' : 'poza zasięgiem gitary'),
-      );
-    }
-    function clearThreads() {
-      clearTimeout(threadTimer);
-      clear(threads);
-    }
-    /* nitki: jeden klawisz -> wszystkie miejsca na gryfie */
-    function thread(midi, pos, color) {
-      clearThreads();
-      if (!S.s.threads || !api.showThreads) return;
-      const k = kb.point(midi),
-        box = mirrors.getBoundingClientRect(),
-        fr = fb.svg.getBoundingClientRect(),
-        kr = kb.svg.getBoundingClientRect();
-      if (!k || !fr.width || fr.width > box.width + 4) return;
-      threads.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      const kx = kr.left - box.left + (k.x / k.w) * kr.width,
-        ky = kr.top - box.top + (k.y / k.h) * kr.height;
-      T.positions(midi, fb.frets).forEach(p => {
-        const q = fb.point(p.s, p.f),
-          x = fr.left - box.left + (q.x / q.w) * fr.width,
-          y = fr.top - box.top + (q.y / q.h) * fr.height,
-          my = kr.top - box.top - 12;
-        const main = pos && pos.s === p.s && pos.f === p.f;
-        const path = s('path', { d: `M${x} ${y + 12}C${x} ${my} ${kx} ${my - 30} ${kx} ${ky}`, class: main ? 'main' : '' });
-        path.style.setProperty('--c', color);
-        threads.appendChild(path);
-      });
-      threadTimer = setTimeout(() => {
-        threads.querySelectorAll('path').forEach(e => e.classList.add('out'));
-        threadTimer = setTimeout(clearThreads, 700);
-      }, 2200);
-    }
-    /* zapal dźwięk wszędzie. o: {s,f} główna pozycja, quiet = bez nitek i opisu */
-    function light(midi, o = {}) {
-      const i = o.pitch && ctx.root == null ? Object.assign(info(midi, o.pitch.lof)) : info(midi),
-        c = colorOf(i);
-      const all = T.positions(midi, fb.frets);
-      if (o.s) {
-        fb.pulse(o.s, o.f, c);
-        fb.reach(o.f);
-      }
-      kb.reach(midi);
-      if (!o.quiet)
-        all.forEach(p => {
-          if (!(p.s === o.s && p.f === o.f)) fb.pulse(p.s, p.f, c);
-        });
-      kb.flash(midi, i.deg ? c : '#c9c2ae', o.ms);
-      if (!o.noStaff) st.live(i.pitch, inkOf(i));
-      if (!o.quiet) {
-        thread(midi, o.s ? o : null, c);
-        say(i);
-      }
-      return i;
-    }
-    /* wspólne wejście: dźwięk + światło + zdarzenie dla ćwiczenia */
-    function input(e) {
-      if (e.src === 'mic') {
-        // ucho zna wysokość, nie strunę: wybieramy miejsce, o które chodzi, albo najbliższe dłoni
-        const L = T.positions(e.midi, fb.frets);
-        if (!L.length) return;
-        const [a, b] = ctx.window || [0, 12],
-          mid = (a + b) / 2;
-        const p = (api.wantFret && L.find(api.wantFret)) || L.sort((x, y) => Math.abs(x.f - mid) - Math.abs(y.f - mid))[0];
-        e = { src: 'fret', mic: true, midi: e.midi, s: p.s, f: p.f, at: e.at };
-      }
-      if (!api.mute && !e.mic) {
-        if (e.src === 'fret') P.Audio.guitar(e.midi, 0, 1.9, { s: e.s });
-        else if (e.src === 'piano' || e.src === 'staff' || e.src === 'keys') P.Audio.keys(e.midi, 0, 1.3);
-      }
-      if (!api.dark) light(e.midi, { s: e.s, f: e.f, pitch: e.pitch, quiet: api.quiet });
-      if (api.onInput) api.onInput(e);
-    }
-    fb.onPress = p => input({ src: 'fret', midi: p.midi, s: p.s, f: p.f });
-    kb.onPress = p => input({ src: 'piano', midi: p.midi });
-    st.onPress = p => input({ src: 'staff', midi: p.midi, pitch: p.pitch });
-    P.Input.handler = input;
-
-    /* kropki do partytury/riffu: tylko pulsowanie, bez nitek */
-    api.riffEvent = e => e.notes.forEach(n => light(n.midi, { s: n.s, f: n.f, quiet: true, ms: 260 }));
-    Object.assign(api, {
-      setContext,
-      update,
-      light,
-      say,
-      info,
-      redraw,
-      clearThreads,
-      input,
-      refresh() {
-        fb.redraw(S.s.frets);
-        kb.redraw(S.s.frets >= 24 ? 88 : 86);
-        redraw();
-        say(null);
-      },
-      dispose() {
-        clearThreads();
-        if (size) size.disconnect();
-        if (P.Input.handler === input) P.Input.handler = null;
-      },
-    });
-    Object.defineProperty(api, 'ctx', { get: () => ctx });
-    kb.redraw(S.s.frets >= 24 ? 88 : 86);
-    redraw();
-    say(null);
-    return api;
-  };
-
-  /* rozkłada dźwięki na sąsiednie struny wokół prymy, tak jak złapałaby je ręka */
-  P.handShape = function (ms, max = 15) {
-    const low = Math.min(...ms),
-      cand = T.positions(low, max).filter(p => p.f >= 2 || p.s === 6),
-      root = cand.sort((a, b) => Math.abs(a.f - 7) - Math.abs(b.f - 7))[0] || T.positions(low, max)[0];
-    if (!root) return [];
-    const used = new Set([root.s]),
-      out = [root];
-    ms.slice()
-      .sort((a, b) => a - b)
-      .forEach(m => {
-        if (m === low) return;
-        const p =
-          T.positions(m, max + 3)
-            .filter(x => !used.has(x.s) && x.s < root.s)
-            .sort((a, b) => Math.abs(a.f - root.f) - Math.abs(b.f - root.f))[0] ||
-          T.positions(m, max + 3).sort((a, b) => Math.abs(a.f - root.f) - Math.abs(b.f - root.f))[0];
-        if (p) {
-          used.add(p.s);
-          out.push(p);
-        }
-      });
-    return out;
-  };
-  /* odtwarzanie krótkich przykładów.
-     spec: {root:'E3', deg:['1','b3'], how:'up'|'chord'|'over', inst} | {midi:[...], how} | {riff, mode, root} */
-  P.playSpec = function (spec, trio, done) {
-    P.Riff.Player.stop();
-    const light = (m, o) => trio && trio.light(m, Object.assign({ quiet: true }, o));
-    if (spec.riff) {
-      const get = () => ({
-        riff: spec.riff,
-        root: T.parseNote(spec.root || 'E'),
-        mode: P.Mode.of(spec.mode),
-        drums: spec.drums,
-        tone: spec.tone,
-      });
-      if (trio && spec.context !== false) trio.setContext({ root: get().root, mode: get().mode, dots: 'scale' });
-      return P.Riff.Player.play({ get, loops: spec.loops || 1, onEvent: e => trio && trio.riffEvent(e), onEnd: done });
-    }
-    const base = spec.root ? T.pitchMidi(T.parsePitch(spec.root)) : 0;
-    const ms =
-        spec.midi || spec.deg.map(d => (d === '8' ? base + 12 : d[0] === '-' ? base - 12 + T.degSemi(d.slice(1)) : base + T.degSemi(d))),
-      inst = spec.inst || 'guitar',
-      gap = spec.gap || 0.42,
-      list = [];
-    if (spec.shape && trio) trio.update({ dots: P.handShape([...new Set(spec.how === 'over' ? [base].concat(ms) : ms)]) });
-    if (spec.how === 'chord')
-      ms.forEach((m, i) => list.push({ m, t: i * 0.012, d: spec.dur || 1.9, inst, tone: spec.tone, vel: 0.62, on: () => light(m) }));
-    else if (spec.how === 'over') {
-      list.push({ m: base, t: 0, d: 2.6, inst, tone: spec.tone, vel: 0.6, on: () => light(base) });
-      ms.forEach((m, i) =>
-        list.push({ m, t: 0.5 + i * 0.7, d: i === ms.length - 1 ? 1.8 : 0.8, inst, tone: spec.tone, vel: 0.75, on: () => light(m) }),
-      );
-    } else
-      ms.forEach((m, i) =>
-        list.push({ m, t: i * gap, d: i === ms.length - 1 ? 1.4 : gap * 1.05, inst, tone: spec.tone, on: () => light(m) }),
-      );
-    P.Audio.sequence(list, done);
-  };
-})((globalThis.Pryma = globalThis.Pryma || {}));
-
-</script>
 <script data-module="23-prog.js">
 /* ============================================================================
    Pryma / akordy w ruchu: progresje, forma bluesowa, frazy do powtarzania.
@@ -10490,50 +9671,6 @@ body {
     return !has('5') ? 'm7b5' : has('b7') ? 'm7' : 'm';
   }
 
-  /* pokazuje akord na trzech lustrach. rel = kolory od akordu, inaczej od prymy tonacji */
-  function showChord(trio, key, mode, c, rel) {
-    const tones = QUAL[c.q].map(d => T.lofToPc(c.root + T.degLof(d)));
-    const root = rel ? c.root : key,
-      md = rel ? relMode(key, mode, c) : keyMode(key, mode, c),
-      focus = md.deg.filter(d => tones.includes(T.lofToPc(root + T.degLof(d))));
-    const next = { root, mode: md, focus: focus.length ? focus : null, labels: 'deg' };
-    if (trio.ctx.dots === 'scale') trio.update(next);
-    else trio.setContext(Object.assign({ dots: 'scale' }, next));
-  }
-  /* akordy progresji na pięciolinii, z zaznaczonym bieżącym */
-  function staffOf(bars, key, mode, cur, rel) {
-    return {
-      mode: 'grand',
-      sig: key + mode.sig,
-      live: false,
-      cols: bars.map((c, i) => {
-        const v = voicing(c),
-          ink = l => P.ink(T.lofToDeg(l - (rel ? c.root : key)));
-        return {
-          cursor: i === cur,
-          head: 'nhWhole',
-          label: chordName(c),
-          notes: [{ pitch: T.spellMidi(v.bass.midi, v.bass.lof), ink: ink(v.bass.lof), clef: 'bass' }].concat(
-            v.up.map(n => ({ pitch: T.spellMidi(n.midi, n.lof), ink: ink(n.lof), clef: 'treble' })),
-          ),
-        };
-      }),
-    };
-  }
-  P.BarGrid = function (bars, cols = 4) {
-    const el = P.U.h(
-      'div',
-      { class: 'bargrid', style: { '--cols': cols } },
-      bars.map(c => P.U.h('span', { style: { 'grid-column': 'span 1' } }, chordName(c))),
-    );
-    return {
-      el,
-      set(i) {
-        el.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
-      },
-    };
-  };
-
   /* krótka fraza z pentatoniki w jednej pozycji: kroki i małe skoki, koniec na mocnym stopniu */
   function lick(box, len, rootPc) {
     const strong = m => [0, 3, 7].includes(T.mod(m - rootPc, 12));
@@ -10566,7 +9703,7 @@ body {
   }
 
   P.Prog = Prog;
-  P.Chord = { QUAL, chord, name: chordName, relMode, keyMode, voicing, blues12, qualOf, show: showChord, staffOf, lick, boxOf };
+  P.Chord = { QUAL, chord, name: chordName, relMode, keyMode, voicing, blues12, qualOf, lick, boxOf };
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -10700,6 +9837,15 @@ body {
     const gama = T.SCALES[bar.tryb || P.Ton.tryb].deg.map(T.degSemi);
     return [2, 1].map(x => b + s * x).find(m => gama.includes(T.mod(m - dom, 12))) || b + s;
   }
+  /* spacer basu w shuffle: przez sekstę, a gdy nie ma jej w gamie, przez małą septymę. Goła kwinta idzie bez tercji */
+  function spacer(b) {
+    const q = b.chord.q,
+      gama = T.SCALES[b.tryb || P.Ton.tryb].deg.map(T.degSemi),
+      wGamie = x => gama.includes(T.mod(T.lofToPc(b.chord.root) + x - (b.dom != null ? b.dom : P.Ton.pc), 12)),
+      ter = q[0] === 'm' ? 3 : 4;
+    if (q === '5') return [0, 0, 7, 7, 10, 10, 7, 7];
+    return [0, 0, ter, ter, 7, 7, ter === 4 && (q === '7' || wGamie(9)) ? 9 : 10, 7];
+  }
   function bassStep(b, k, t, d, A, z) {
     const D = DR[b.drums] || DR.rock,
       root = basOf(b.chord);
@@ -10727,8 +9873,7 @@ body {
     if (k % 2) return;
     /* w shuffle bas spaceruje po akordzie */
     if (D.swing) {
-      const ter = /^m/.test(b.chord.q) ? 3 : 4;
-      return A.bass(k === 14 && krok !== root ? krok : root + [0, 0, ter, ter, 7, 7, 9, 7][k / 2], t, 1.8 * d, k % 8 ? 0.62 : 0.74);
+      return A.bass(k === 14 && krok !== root ? krok : root + spacer(b)[k / 2], t, 1.8 * d, k % 8 ? 0.62 : 0.74);
     }
     const kwinta = z.war === 3 && k >= 12 && krok === root;
     A.bass(kwinta ? (root - 5 >= 28 ? root - 5 : root + 7) : krok, t, 1.8 * d, k % 8 ? 0.6 : 0.74);
@@ -10763,10 +9908,12 @@ body {
     else if (D.open && D.open.includes(k)) hat('open', 0.62);
   }
 
+  /* o ile szesnastek shuffle spóźnia ten krok: druga ósemka w parze ląduje na trzeciej nucie trioli */
+  const kulawy = (b, k) => ((DR[b.drums] || DR.rock).swing && k % 4 === 2 ? 4 / 6 : 0);
   /* jeden krok jednego taktu; z: co w tym takcie jest inne, z `plan` */
   function stepBar(b, k, t, d, parts, A, tone, z) {
     const D = DR[b.drums] || DR.rock;
-    if (D.swing && k % 4 === 2) t += (d * 4) / 6;
+    t += kulawy(b, k) * d;
     if (parts.gtr && !b.hush) {
       if (b.ev)
         b.ev
@@ -10839,13 +9986,24 @@ body {
     );
     return takty;
   }
+  /* zespół w takcie i: `drums`, `gtr` i `keys` to jedna rzecz na cały kawałek albo lista, po jednej na każdą część */
+  function sklad(z, i) {
+    const nr = (z.czesci || []).filter(b => b && b <= i).length,
+      wez = v => (Array.isArray(v) ? v[nr % v.length] : v) || null;
+    return { drums: wez(z.drums), gtr: wez(z.gtr), keys: wez(z.keys) };
+  }
   const Band = {
     riff,
+    sklad,
     DR,
     plan,
     NAMES,
     power,
     grip,
+    /* ile szesnastek po czasie z `onSched` wypada zdarzenie, które leży `po` szesnastek za krokiem k.
+       Czas kroku ma już w sobie shuffle, a triola wpisana ułamkiem leży dokładnie tam, gdzie jest zapisana */
+    odKroku: (b, k, po) => (po > 0.001 ? po - kulawy(b, k) : po),
+    kulawy,
     bar: 0,
     /* o: {bars, bpm, loop (true/false), parts: {gtr,bass,drums,keys}, onBar(i, bar), onStep(k, i), onEvent(e, i, bar), onEnd, lead,
        prosto: przykład bez przejść, koda: akord wspólnego uderzenia po ostatnim takcie, tylko bez pętli} */
@@ -12419,7 +11577,7 @@ body {
     L4 = 'a2^5:8 c3^3:8 | a2^5:16',
     GROTA_L = [L1, L2, L3, L3, L1, L4].join(' | '),
     /* zespół gra kwinty bez tercji: melodia sama mówi, czy jest jasno, czy ciemno */
-    CIEZKO = { drums: 'rock', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 5_5 5_5 5_5 5_5 1_5 1_5 1_5 1_5' },
+    CIEZKO = { drums: ['pol', 'rock', 'galop'], gtr: 'chug', c: '1_5 1_5 1_5 b3_5 5_5 5_5 5_5 5_5 1_5 1_5 1_5 1_5' },
     LAS =
       'a4^3:4 b4:4 c5^5:4 a4:4 | g#4^2:4 b4^4:4 e4^1:8 | a4^3:4 b4:4 c5:4 a4:4 | b4:8 g#4:8 | ' +
       'a4:4 b4:4 c5:4 b4:4 | g#4:4 a4:4 b4:8 | b4:4 g#4:4 e4:4 g#4:4 | a4:16',
@@ -12452,7 +11610,16 @@ body {
             t: 'Droga do groty',
             p: ['Za siedem stacji zagrasz „W grocie Króla Gór” z ciężką gitarą za plecami. Zaczyna się od jednego czarnego klawisza.'],
             obraz: { typ: 'karta', R: ZJAZD + ' | ' + PYTANIE },
-            graj: { nuty: GROTA_R, bas: GROTA_L, bpm: 112, drums: 'rock', c: CIEZKO.c, gtr: 'chug', przyspiesz: 1.4 },
+            graj: {
+              nuty: GROTA_R,
+              bas: GROTA_L,
+              bpm: 112,
+              drums: CIEZKO.drums,
+              czesci: [0, 4, 8],
+              c: CIEZKO.c,
+              gtr: 'chug',
+              przyspiesz: 1.4,
+            },
           },
           {
             typ: 'wiem',
@@ -12617,7 +11784,7 @@ body {
             t: 'Power chord w częściach',
             p: ['Gitarzysta gra kwintę naraz. Pianista rozkłada ją na dwie nuty i od razu ma rytm. Ten bas chodzi pod całą grotą.'],
             obraz: { typ: 'karta', L: 'a2:4 e3:4 a2:4 e3:4 | c3:4 g3:4 c3:4 g3:4' },
-            graj: { nuty: '', bas: 'a2:4 e3:4 a2:4 e3:4 | c3:4 g3:4 c3:4 g3:4', bpm: 104, drums: 'rock' },
+            graj: { nuty: '', bas: 'a2:4 e3:4 a2:4 e3:4 | c3:4 g3:4 c3:4 g3:4', bpm: 104, drums: 'hook' },
           },
           {
             typ: 'wiem',
@@ -12684,14 +11851,14 @@ body {
             tryb: 'puls',
             L: 'a2^5:4 e3^1:4 a2:4 e3:4 | a2:4 e3:4 a2:4 e3:4 | c3^5:4 g3^1:4 c3:4 g3:4 | e3^5:4 b3^1:4 e3:4 b3:4 | a2^5:4 e3^1:4 a2:4 e3:4 | a2:16',
             bpm: [76, 104],
-            zespol: { drums: 'rock' },
+            zespol: { drums: 'hook' },
           },
         ],
       },
       {
         id: 'p10',
         t: 'Pytanie i odpowiedź',
-        min: 12,
+        min: 13,
         nowe: 'G i A w górze, przesiadka dłoni',
         mysl: 'Fraza zostaje w powietrzu albo ląduje. Pytanie kończy się poza domem, odpowiedź na mocnej nucie.',
         ekrany: [
@@ -12752,6 +11919,24 @@ body {
               },
             ],
           },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: trzy klawisze',
+            wsk: 'Pryma pyta, Ty odpowiadasz. {n:A}, {n:C} i {n:E}, każdy pod swoim palcem.',
+            c: '1m',
+            bpm: 80,
+            drums: 'balada',
+            gtr: 'arp',
+            klaw: ['a4', 'e5'],
+            pula: ['A', 'C', 'E'],
+            pyt: ['a4:4 c5:2 a4:2 e5:8 | c5:2 a4:2 c5:8 r:4', 'e5:4 c5:2 e5:2 c5:4 a4:4 | c5:4 e5:8 r:4'],
+            rady: [
+              'Trzy nuty i koniec na {n:A}. Rozmowa zamknięta.',
+              'Powtórz początek Prymy, zmień tylko koniec.',
+              'Teraz nie wracaj do domu. Odpowiedz pytaniem.',
+              'Po swojemu. Ostatnia nuta decyduje.',
+            ],
+          },
           { typ: 'gram', t: 'Pytanie z groty', reka: 'R', R: PYTANIE, bpm: [72] },
           { typ: 'gram', t: 'Pierwsze cztery takty', reka: 'R', R: ZJAZD + ' | ' + PYTANIE, bpm: [76] },
           { typ: 'nowe', reka: 'R', pula: ['c5', 'd5', 'e5', 'g5', 'a5'], rytm: [2, 4, 8], takty: 2, ile: 5 },
@@ -12762,9 +11947,35 @@ body {
             tryb: 'puls',
             R: [ZJAZD, PYTANIE, ZJAZD, FINAL].join(' | '),
             bpm: [56, 76],
-            zespol: { drums: 'rock', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
+            zespol: { drums: 'pol', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
           },
         ],
+      },
+      {
+        id: 'pp2',
+        t: 'Próba',
+        min: 8,
+        proba: true,
+        nowe: 'Nic nowego: znane melodie w innym brzmieniu i kilka Twoich taktów',
+        z: [1, 2],
+        solo: {
+          t: 'Twoja kolej: droga do domu',
+          wsk: 'Pryma pyta nad {k:Am}, Ty wracasz przez {k:E}.',
+          c: '1m 1m 5 1m',
+          bpm: 80,
+          drums: 'hook',
+          gtr: 'none',
+          keys: 'organ',
+          klaw: ['g#4', 'e5'],
+          pula: ['G#', 'A', 'B', 'C', 'D', 'E'],
+          pyt: ['a4:4 b4:2 c5:2 d5:4 c5:4 | b4:4 e5:8 r:4', 'e5:4 d5:2 c5:2 b4:4 d5:4 | c5:4 b4:8 r:4'],
+          rady: [
+            'Najpierw {n:G#}, a gdy wejdzie {k:Am}, krok w górę do domu.',
+            'Zacznij od nuty, na której skończyła Pryma.',
+            'Dwie nuty, długa przerwa, dwie nuty.',
+            'Po swojemu, byle z powrotem do domu.',
+          ],
+        },
       },
       {
         id: 'p11',
@@ -12953,7 +12164,7 @@ body {
               nuty: [ZJAZD, PYTANIE, ZJAZD, FINAL].join(' | '),
               bas: [L1, L2, L1, L4].join(' | '),
               bpm: 84,
-              drums: 'rock',
+              drums: 'galop',
               c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5',
               gtr: 'chug',
               przyspiesz: 1.7,
@@ -13035,7 +12246,7 @@ body {
             R: [ZJAZD, PYTANIE, ZJAZD, FINAL].join(' | '),
             bpm: [54, 72],
             przyspiesz: 1.35,
-            zespol: { drums: 'rock', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
+            zespol: { drums: 'galop', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
           },
           { typ: 'nowe', reka: 'R', pula: ['a4', 'b4', 'c5', 'd5', 'e5'], rytm: [2, 4, 8], takty: 2, ile: 6, puls: 72 },
           {
@@ -13055,7 +12266,7 @@ body {
             R: ZJAZD + ' | ' + PYTANIE,
             L: L1 + ' | ' + L2,
             bpm: [50, 66],
-            zespol: { drums: 'rock' },
+            zespol: { drums: 'pol' },
           },
           {
             typ: 'gram',
@@ -13066,7 +12277,7 @@ body {
             L: [L1, L2, L1, L4].join(' | '),
             bpm: [48, 63],
             przyspiesz: 1.3,
-            zespol: { drums: 'rock', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
+            zespol: { drums: 'galop', gtr: 'chug', c: '1_5 1_5 1_5 b3_5 1_5 1_5 1_5 1_5' },
           },
         ],
       },
@@ -13087,6 +12298,11 @@ body {
             L: GROTA_L,
             bpm: [54, 76],
             przyspiesz: 1.4,
+            czesci: [
+              [0, 'Skrada się'],
+              [4, 'Jaśniej'],
+              [8, 'Lawina'],
+            ],
             zespol: CIEZKO,
             wsk: 'Dwanaście taktów i lawina na końcu.',
           },
@@ -13145,7 +12361,7 @@ body {
       umiem: [
         ['zagrać akord i jego przewroty', 'p17', 'Cztery akordy, jedna dłoń'],
         ['prowadzić wzór lewą ręką', 'p18', 'Cztery akordy, jeden wzór'],
-        ['postawić melodię na akordzie', 'p19', 'Melodia prowadzi zespół'],
+        ['postawić melodię na akordzie', 'p19', 'Twoja kolej: melodia nad balladą'],
       ],
       ton: { dom: 'C', tryb: 'ionian' },
     },
@@ -13303,7 +12519,16 @@ body {
             ile: 4,
             razem: true,
           },
-          { typ: 'gram', t: 'Finał: obie ręce z zespołem', reka: 'RL', tryb: 'puls', R: ODA_K, L: ODA_L, bpm: [76, 104], zespol: ODA_Z },
+          {
+            typ: 'gram',
+            t: 'Finał: obie ręce z zespołem',
+            reka: 'RL',
+            tryb: 'puls',
+            R: ODA_K,
+            L: ODA_L,
+            bpm: [76, 104],
+            zespol: Object.assign({}, ODA_Z, { drums: 'hook' }),
+          },
         ],
       },
       {
@@ -13319,7 +12544,7 @@ body {
             t: 'Jeden kształt, cały zespół',
             p: ['Palce 1, 3 i 5 na białych klawiszach. Przesuwasz tę samą dłoń i masz trzy akordy, na których stoi pół rocka.'],
             obraz: { typ: 'karta', R: BLOKI },
-            graj: { nuty: BLOKI, bas: 'c3:16 | f2:16 | g2:16 | c3:16', bpm: 116, drums: 'rock' },
+            graj: { nuty: BLOKI, bpm: 116, drums: 'rock', c: '1 4 5 1', gtr: 'boogie' },
           },
           {
             typ: 'wiem',
@@ -13395,9 +12620,35 @@ body {
             tryb: 'puls',
             R: BLOKI2 + ' | ' + BLOKI2,
             bpm: [72, 100],
-            zespol: { drums: 'rock', c: '1 4 5 1 1 4 5 1', gtr: 'ring' },
+            zespol: { drums: 'rock', c: '1 4 5 1 1 4 5 1', gtr: 'boogie' },
           },
         ],
+      },
+      {
+        id: 'pp3',
+        t: 'Próba',
+        min: 8,
+        proba: true,
+        nowe: 'Nic nowego: znane melodie w innym brzmieniu i kilka Twoich taktów',
+        z: [2, 3],
+        solo: {
+          t: 'Twoja kolej: pięć klawiszy od C',
+          wsk: 'Pryma zaczyna w {k:C}, Ty kończysz. Pełne kropki należą do akordu.',
+          c: '1 4 5 1',
+          bpm: 92,
+          drums: 'rock',
+          gtr: 'ring',
+          keys: 'organ',
+          klaw: ['c4', 'g4'],
+          pula: ['C', 'D', 'E', 'F', 'G'],
+          pyt: ['c4:4 d4:2 e4:2 g4:8 | f4:4 e4:2 d4:2 f4:4 r:4', 'g4:4 e4:2 g4:2 e4:4 c4:4 | f4:6 e4:2 f4:4 r:4'],
+          rady: [
+            'Krokami po sąsiednich klawiszach, koniec na {n:C}.',
+            'Same pełne kropki. Zagrasz wtedy dokładnie to, co zespół.',
+            'Długa z kropką i krótka, jak w Odzie.',
+            'Po swojemu. Tym razem skończ wysoko, na {n:G}.',
+          ],
+        },
       },
       {
         id: 'p17',
@@ -13412,7 +12663,7 @@ body {
             t: 'Koniec ze skakaniem',
             p: ['Cztery akordy, a dłoń ledwo drgnie. Tak grają wszyscy, którzy brzmią, jakby nic ich to nie kosztowało.'],
             obraz: { typ: 'karta', R: BLISKO },
-            graj: { nuty: BLISKO_R, bas: BLISKO_L, bpm: 92, drums: 'rock' },
+            graj: { nuty: BLISKO_R, bas: BLISKO_L, bpm: 92, drums: 'pol' },
           },
           {
             typ: 'wiem',
@@ -13501,7 +12752,7 @@ body {
             R: BLISKO_R + ' | ' + BLISKO_R,
             L: BLISKO_L + ' | ' + BLISKO_L,
             bpm: [66, 92],
-            zespol: { drums: 'rock', c: '1 6m 4 5 1 6m 4 5', gtr: 'ring' },
+            zespol: { drums: 'pol', c: '1 6m 4 5 1 6m 4 5', gtr: 'arp' },
           },
         ],
       },
@@ -13568,7 +12819,7 @@ body {
       {
         id: 'p19',
         t: 'Ballada na zgaszone światła',
-        min: 15,
+        min: 16,
         ton: AMOLL,
         temat: 'c',
         nowe: 'melodia nad połamanym akordem',
@@ -13627,6 +12878,23 @@ body {
                 cel: ['E', 'C', 'G', 'D'],
                 po: 'To szkielet Twojej ballady. Reszta nut tylko między nimi przechodzi.',
               },
+            ],
+          },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: melodia nad balladą',
+            wsk: 'Długie nuty stawiaj na pełnych kropkach, krótkimi przechodź dalej.',
+            c: '1m b6 b3 b7',
+            bpm: 66,
+            drums: 'balada',
+            gtr: 'arp',
+            klaw: ['a4', 'g5'],
+            pula: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+            rady: [
+              'Jedna długa nuta na takt, zawsze z pełną kropką.',
+              'Dwie na takt: długa pełna, a po niej krok obok.',
+              'Od długiej nuty przejdź krokami do następnego akordu.',
+              'Po swojemu. Jeden takt zostaw prawie pusty.',
             ],
           },
           { typ: 'gram', t: 'Dwie ręce, spokojny bas', reka: 'RL', R: pol(BAL_R, 0, 4), L: BAL_POL, bpm: [60] },
@@ -13692,14 +12960,14 @@ body {
       'd4^1:4 f4^2:4 a4^4:8 | bb4^5:4 a4:4 g4:4 f4:4 | e4^1:4 g4^3:4 bb4^5:8 | a4^4:12 r:4 | ' +
       'd4^1:4 f4^2:4 a4^4:8 | bb4^5:4 a4:4 g4:4 f4:4 | g4^4:4 f4^3:4 e4^2:8 | d4^1:16',
     ZAMEK_L = 'd3^1:16 | g2^4:16 | a2^3:16 | a2:16 | d3^1:16 | g2^4:16 | a2^3:16 | d3^1:16',
-    ZAMEK_Z = { drums: 'rock', c: '1m 4m 5 5 1m 4m 5 1m', gtr: 'ring', keys: 'organ' },
+    ZAMEK_Z = { drums: 'galop', c: '1m 4m 5 5 1m 4m 5 1m', gtr: 'ring', keys: 'organ' },
     BIEG =
       'a4^5:1 g4:1 f4:1 e4:1 d4^1:4 d4:1 e4:1 f4:1 g4:1 a4^5:4 | a4^4:4 bb4^5:4 a4:8 | ' +
       'bb4^5:1 a4:1 g4:1 f4:1 e4^1:4 e4:1 f4:1 g4:1 a4:1 bb4^5:4 | a4^5:4 g4^4:2 f4^3:2 e4^2:8 | ' +
       'a4^5:1 g4:1 f4:1 e4:1 d4^1:4 d4:1 e4:1 f4:1 g4:1 a4^5:4 | bb4^5:4 a4:4 g4:8 | ' +
       'g4^4:1 f4:1 e4:1 d4^1:1 e4^2:4 f4^3:1 e4:1 d4:1 e4:1 f4^3:4 | e4^2:4 d4^1:12',
     BIEG_L = 'd3^1:16 | d3:16 | a2^3:16 | a2:16 | d3^1:16 | g2^4:16 | a2^3:16 | d3^1:16',
-    BIEG_Z = { drums: 'rock', c: '1m 1m 5 5 1m 4m 5 1m', gtr: 'ring', keys: 'organ' },
+    BIEG_Z = { drums: 'pol', c: '1m 1m 5 5 1m 4m 5 1m', gtr: 'ring', keys: 'organ' },
     /* Toccata: dwie frazy prawą, jedna lewą i akord nad pedałem */
     TOC1 = 'a5^5:8 r:2 g5^5:1 f5:1 e5:1 d5:1 c#5^1:2 | d5^2:12 r:4 | a4^5:8 r:2 e4^3:2 f4^4:2 c#4^1:2 | d4^2:12 r:4',
     TOC_L = 'a3^1:8 r:2 g3^1:1 f3:1 e3:1 d3:1 c#3^5:2 | d3^4:12 r:4',
@@ -13767,7 +13035,7 @@ body {
             t: 'Zamek na wzgórzu',
             p: ['Nowa tonacja, ulubiona organistów i zespołów, które lubią mrok. Jeśli Twoje pianino ma barwę organów, włącz ją.'],
             obraz: { typ: 'karta', R: pol(ZAMEK, 0, 4) },
-            graj: { nuty: ZAMEK, bpm: 104, drums: 'rock', c: ZAMEK_Z.c, gtr: 'ring', keys: 'organ' },
+            graj: { nuty: ZAMEK, bpm: 104, drums: 'galop', c: ZAMEK_Z.c, gtr: 'ring', keys: 'organ' },
           },
           {
             typ: 'wiem',
@@ -13845,7 +13113,7 @@ body {
             t: 'Palce się rozpędzają',
             p: ['Na papierze wygląda groźnie, a to pięć sąsiednich klawiszy w dół i z powrotem. Tak zaczyna się każdy organowy bieg.'],
             obraz: { typ: 'karta', R: pol(BIEG, 0, 2) },
-            graj: { nuty: BIEG, bpm: 80, drums: 'rock', c: BIEG_Z.c, gtr: 'ring', keys: 'organ' },
+            graj: { nuty: BIEG, bpm: 80, drums: 'pol', c: BIEG_Z.c, gtr: 'ring', keys: 'organ' },
           },
           {
             typ: 'wiem',
@@ -14010,9 +13278,35 @@ body {
         ],
       },
       {
+        id: 'pp4',
+        t: 'Próba',
+        min: 8,
+        proba: true,
+        ton: { dom: 'D', tryb: 'harmonic', sig: -1 },
+        organy: true,
+        nowe: 'Nic nowego: znane melodie w innym brzmieniu i kilka Twoich taktów na zamku',
+        z: [2, 3, 4],
+        solo: {
+          t: 'Twoja kolej: organista na zamku',
+          wsk: 'Nad {k:A} szukaj {n:C#}. To ono ciągnie z powrotem na {n:D}.',
+          c: '1m 4m 5 1m',
+          bpm: 84,
+          drums: 'galop',
+          gtr: 'ring',
+          klaw: ['c#4', 'a4'],
+          pula: ['C#', 'D', 'E', 'F', 'G', 'A'],
+          rady: [
+            'Po jednej długiej nucie na takt. Nad {k:A} weź {n:C#}, potem {n:D}.',
+            'Zacznij od {n:A} i spadaj krokami do domu.',
+            'Krótko i z pauzami. Organy lubią ciszę.',
+            'Po swojemu, ale na końcu stań na {n:D}.',
+          ],
+        },
+      },
+      {
         id: 'p23',
         t: 'Akord, który prosi',
-        min: 12,
+        min: 13,
         nowe: 'septyma: akord z czterech nut',
         mysl: 'Dołóż do {k:G} jeszcze jedną nutę co drugi klawisz i masz {k:G7}. {n:F} chce spaść na {n:E}, a {n:B} wejść na {n:C}.',
         ekrany: [
@@ -14122,6 +13416,23 @@ body {
             wsk: 'Lewa gra nutę, od której akord ma nazwę.',
           },
           {
+            typ: 'solo',
+            t: 'Twoja kolej: spełnij prośbę',
+            wsk: 'Raz na cztery takty {k:G7} o coś prosi. Ty decydujesz, jak na to odpowiesz.',
+            c: '1 4 5_7 1',
+            bpm: 92,
+            drums: 'shuffle',
+            gtr: 'boogie',
+            klaw: ['b3', 'g4'],
+            pula: ['B', 'C', 'D', 'E', 'F', 'G'],
+            rady: [
+              'Po jednej nucie na takt. Nad {k:G7} weź {n:F} i zejdź na {n:E}.',
+              'Teraz druga strzałka: nad {k:G7} {n:B}, a potem w górę na {n:C}.',
+              'Nad {k:G7} zagraj {n:F} i {n:B}. Do domu idź za tą, którą chcesz.',
+              'Po swojemu, ale niech {k:G7} o coś prosi.',
+            ],
+          },
+          {
             typ: 'gram',
             t: 'Finał: z zespołem',
             reka: 'RL',
@@ -14129,7 +13440,7 @@ body {
             R: KAD_R + ' | ' + KAD_R,
             L: KAD_L + ' | ' + KAD_L,
             bpm: [66, 96],
-            zespol: { drums: 'rock', c: '1 4 5_7 1 1 4 5_7 1', gtr: 'ring' },
+            zespol: { drums: 'shuffle', c: '1 4 5_7 1 1 4 5_7 1', gtr: 'boogie' },
           },
         ],
       },
@@ -14356,7 +13667,11 @@ body {
             R: ZAMEK + ' | ' + BIEG,
             L: ZAMEK_L + ' | ' + BIEG_L,
             bpm: [54, 72],
-            zespol: Object.assign({}, ZAMEK_Z, { c: ZAMEK_Z.c + ' ' + BIEG_Z.c }),
+            czesci: [
+              [0, 'Zamek'],
+              [8, 'Bieg'],
+            ],
+            zespol: Object.assign({}, ZAMEK_Z, { drums: [ZAMEK_Z.drums, BIEG_Z.drums], c: ZAMEK_Z.c + ' ' + BIEG_Z.c }),
           },
         ],
       },
@@ -14405,26 +13720,33 @@ body {
     KON = `${AM}:6 ${CC}:6 ${DM}:4 | ${GG}:6 ${GG}:6 ${GG}:4 | ${AM}:16`,
     KON_L = 'a2^3:16 | g2^4:16 | a2^3:16',
     cisza = n => razy(n, 'r:16'),
-    /* części numeru: prawa, lewa, akordy zespołu i to, co gra jego gitara ('-' to akordy) */
+    /* części numeru: prawa, lewa, akordy zespołu, to, co gra jego gitara ('-' to akordy), i bęben, ten sam co na gitarze */
     CZ = {
-      riff: [RIFF, RIFF_L, '1_5 1_5', ['riff']],
-      zwrotka: [cisza(2), ZWR, '1_5 1_5', ['zwrotka']],
-      przejscie: [PRZ, PRZ_L, 'b6_5 b7_5 b6_5 b7_5', ['-', '-', '-', '-']],
-      refren: [REF, REF_L, 'b3 b7 1m b6', ['-', '-', '-', '-']],
-      solo: [SOLO, razy(4, 'a2^3:16'), '1_5 1_5 1_5 1_5', ['riff', 'riff']],
-      koniec: [KON, KON_L, '1_5 b7_5 1_5', ['rozbieg', 'ostatni']],
+      riff: [RIFF, RIFF_L, '1_5 1_5', ['riff'], 'rock'],
+      zwrotka: [cisza(2), ZWR, '1_5 1_5', ['zwrotka'], 'galop'],
+      przejscie: [PRZ, PRZ_L, 'b6_5 b7_5 b6_5 b7_5', ['-', '-', '-', '-'], 'pol'],
+      refren: [REF, REF_L, 'b3 b7 1m b6', ['-', '-', '-', '-'], 'hook'],
+      solo: [SOLO, razy(4, 'a2^3:16'), '1_5 1_5 1_5 1_5', ['riff', 'riff'], 'rock'],
+      koniec: [KON, KON_L, '1_5 b7_5 1_5', ['rozbieg', 'ostatni'], 'rock'],
     },
     NAZWY = { riff: 'Riff', zwrotka: 'Zwrotka', przejscie: 'Przejście', refren: 'Refren', solo: 'Solo', koniec: 'Zakończenie' },
     /* numer z części: ręce, zespół i takty, od których coś się zaczyna */
     numer = (...nazwy) => {
       const L = nazwy.map(n => CZ[n]),
-        czesci = [];
-      L.reduce((t, c, i) => (nazwy[i] === nazwy[i - 1] || czesci.push([t, NAZWY[nazwy[i]]]), t + c[0].split('|').length), 0);
+        czesci = [],
+        drums = [];
+      L.reduce((t, c, i) => {
+        if (nazwy[i] !== nazwy[i - 1]) {
+          czesci.push([t, NAZWY[nazwy[i]]]);
+          drums.push(c[4]);
+        }
+        return t + c[0].split('|').length;
+      }, 0);
       return {
         czesci,
         R: L.map(c => c[0]).join(' | '),
         L: L.map(c => c[1]).join(' | '),
-        zespol: { drums: 'rock', gtr: 'ring', c: L.map(c => c[2]).join(' '), riff: L.flatMap(c => c[3]), stop: nazwy.at(-1) === 'koniec' },
+        zespol: { drums, gtr: 'ring', c: L.map(c => c[2]).join(' '), riff: L.flatMap(c => c[3]), stop: nazwy.at(-1) === 'koniec' },
       };
     };
 
@@ -14437,7 +13759,7 @@ body {
       umiem: [
         ['grać synkopy z zespołem', 'p26', 'Jeden akord, nowy rytm'],
         ['zawiesić akord i go rozwiązać', 'p28', 'Zawieś i opuść'],
-        ['zagrać solo na riffie', 'p30', 'Solo na riffie'],
+        ['zagrać solo na riffie', 'p30', 'Twoja kolej: solo na riffie'],
       ],
     },
     [
@@ -14498,7 +13820,7 @@ body {
             tryb: 'puls',
             R: razy(4, `${AM}:6 ${AM}:6 ${AM}:4`),
             bpm: [66, 84],
-            zespol: { drums: 'rock', c: '1m 1m 1m 1m', gtr: 'chug' },
+            zespol: { drums: 'hook', c: '1m 1m 1m 1m', gtr: 'chug' },
           },
           {
             typ: 'buduj',
@@ -14563,7 +13885,7 @@ body {
             t: 'Lewa ręka idzie z gitarą',
             p: ['W zwrotce prawa odpoczywa. Lewa gra to samo co gitara i bas, nuta w nutę. Trzy instrumenty, jedna linia.'],
             obraz: { typ: 'karta', L: ZWR },
-            graj: { nuty: '', bas: ZWR + ' | ' + ZWR, bpm: 100, drums: 'rock', c: '1_5 1_5 1_5 1_5', riff: ['zwrotka', 'zwrotka'] },
+            graj: { nuty: '', bas: ZWR + ' | ' + ZWR, bpm: 100, drums: 'galop', c: '1_5 1_5 1_5 1_5', riff: ['zwrotka', 'zwrotka'] },
           },
           {
             typ: 'wiem',
@@ -14636,7 +13958,7 @@ body {
             tryb: 'puls',
             L: ZWR + ' | ' + ZWR,
             bpm: [66, 88],
-            zespol: { drums: 'rock', gtr: 'ring', c: '1_5 1_5 1_5 1_5', riff: ['zwrotka', 'zwrotka'] },
+            zespol: { drums: 'galop', gtr: 'ring', c: '1_5 1_5 1_5 1_5', riff: ['zwrotka', 'zwrotka'] },
           },
           Object.assign(
             { typ: 'gram', t: 'Finał: riff i zwrotka', reka: 'RL', tryb: 'puls', bpm: [60, 84] },
@@ -14660,7 +13982,7 @@ body {
               'Przejście ma podnieść ciśnienie. Organy robią to najprościej na świecie: trzymają akord, w którym jedna nuta czeka na swoje miejsce.',
             ],
             obraz: { typ: 'karta', R: PRZ },
-            graj: { nuty: PRZ, bas: PRZ_L, bpm: 100, drums: 'rock', c: 'b6_5 b7_5 b6_5 b7_5', gtr: 'ring' },
+            graj: { nuty: PRZ, bas: PRZ_L, bpm: 100, drums: 'pol', c: 'b6_5 b7_5 b6_5 b7_5', gtr: 'ring' },
           },
           {
             typ: 'wiem',
@@ -14759,6 +14081,31 @@ body {
         ],
       },
       {
+        id: 'pp5',
+        t: 'Próba',
+        min: 8,
+        proba: true,
+        organy: true,
+        nowe: 'Nic nowego: znane melodie w innym brzmieniu i kilka Twoich taktów przed refrenem',
+        z: [3, 4, 5],
+        solo: {
+          t: 'Twoja kolej: zawieś i puść',
+          wsk: 'Przejście z numeru. Nad {k:G} zawieszona nuta to {n:C}, a czeka na nią {n:B}.',
+          c: 'b6 b7 b6 b7',
+          bpm: 72,
+          drums: 'pol',
+          gtr: 'ring',
+          klaw: ['g4', 'e5'],
+          pula: ['G', 'A', 'B', 'C', 'D', 'E'],
+          rady: [
+            'Nad {k:F} trzymaj {n:C}. Nad {k:G} zostań na nim chwilę i zejdź na {n:B}.',
+            'Zawieś dłużej: {n:B} dopiero na ostatnią miarę.',
+            'Z każdym taktem wyżej. Ostatni zostaw prawie pusty.',
+            'Po swojemu. Zaraz wejdzie refren.',
+          ],
+        },
+      },
+      {
         id: 'p29',
         t: 'Refren niesie góra',
         min: 14,
@@ -14772,7 +14119,7 @@ body {
             t: 'Melodia i akordy w jednej dłoni',
             p: ['Zwrotka mieszkała w {k:Am}. Refren przeprowadza się do {k:C}, robi się jasno, a całą melodię niesie Twoja prawa ręka.'],
             obraz: { typ: 'karta', R: REF },
-            graj: { nuty: REF, bas: REF_L, bpm: 100, drums: 'rock', c: 'b3 b7 1m b6', gtr: 'ring' },
+            graj: { nuty: REF, bas: REF_L, bpm: 100, drums: 'hook', c: 'b3 b7 1m b6', gtr: 'ring' },
           },
           {
             typ: 'wiem',
@@ -14862,7 +14209,7 @@ body {
       {
         id: 'p30',
         t: 'Solo na organach',
-        min: 14,
+        min: 15,
         organy: true,
         temat: 'j',
         nowe: 'niebieska nuta i solo na riffie',
@@ -14943,6 +14290,23 @@ body {
             bpm: [56, 80],
             zespol: { drums: 'rock', gtr: 'ring', c: '1_5 1_5 1_5 1_5 1_5 1_5 1_5 1_5', riff: ['riff', 'riff', 'riff', 'riff'] },
           },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: solo na riffie',
+            wsk: 'Gitara trzyma riff i nie pyta, co grasz. Wejdź, kiedy chcesz.',
+            c: '1_5 1_5 1_5 1_5',
+            bpm: 72,
+            drums: 'rock',
+            gra: 'riff',
+            klaw: ['a4', 'e5'],
+            pula: ['A', 'C', 'D', 'Eb', 'E'],
+            rady: [
+              'Trzy klawisze: {n:A}, {n:C}, {n:D}. Krótko, z przerwami.',
+              'Dołóż {n:Eb}, ale się na nim nie zatrzymuj.',
+              'Dwa takty pytania, dwa takty odpowiedzi.',
+              'Po swojemu. Ostatnia nuta w domu, zanim wróci „raz”.',
+            ],
+          },
           Object.assign(
             { typ: 'gram', t: 'Finał: solo, refren, koniec', reka: 'RL', tryb: 'puls', bpm: [56, 80] },
             numer('solo', 'refren', 'koniec'),
@@ -14984,6 +14348,7 @@ body {
       c: 'b7 1m',
       bpm: [60, 84],
       drums: 'balada',
+      gtr: 'arp',
       x: '3/7^3:4 2/5^1:4 2/8^4:6 2/5^1:2 | 1/5^1:12~ r:4',
       d: 'Cztery nuty prowadzą, piąta stoi.',
     },
@@ -15004,6 +14369,7 @@ body {
       c: '1m b6',
       bpm: [60, 80],
       drums: 'balada',
+      gtr: 'arp',
       x: '2/5^1:2 2/6^2:6~ 2/5^1:8~ | 1/5^1:2 1/7^3:6~ 1/8^4:8~',
       d: '{n:F} opada na {n:E}, {n:B} wspina się na {n:C}. Ruch o jeden próg.',
     },
@@ -15023,7 +14389,7 @@ body {
       ruchy: ['triol', 'kadencja'],
       c: '1m b6 b7 1m',
       bpm: [72, 104],
-      drums: 'galop',
+      drums: 'shuffle',
       tercja: true,
       x:
         '[triol 1/7^3:4/3 1/8^4:4/3h 1/7^3:4/3h 1/5^1:4/3 1/7^3:4/3h 1/5^1:4/3h 1/7^3:4/3 1/8^4:4/3h 1/7^3:4/3h] 1/5^1:4 | ' +
@@ -15081,6 +14447,7 @@ body {
       c: '1m b6',
       bpm: [60, 80],
       drums: 'balada',
+      gtr: 'arp',
       x: '2/5^1:4 3/7^3:12b2~ | 1/5^1:4 2/8^3:12b2~',
       d: 'Najpierw grasz nutę zwyczajnie. Potem podciągasz niższą, aż zabrzmi tak samo.',
     },
@@ -15682,7 +15049,7 @@ body {
       t: 'Gama trójkami',
       c: '1m b7 b6 1m',
       bpm: [60, 96],
-      drums: 'rock',
+      drums: 'shuffle',
       x: [
         '6/5^1 6/7^3 6/8^4 6/7^3 6/8^4 5/5^1 6/8^4 5/5^1 5/7^3 5/5^1 5/7^3 5/8^4',
         '5/7^3 5/8^4 4/5^1 5/8^4 4/5^1 4/7^3 4/5^1 4/7^3 3/4^1 4/7^3 3/4^1 3/5^2',
@@ -15697,7 +15064,7 @@ body {
       t: 'Gama czwórkami w dół',
       c: 'b6 1m',
       bpm: [48, 76],
-      drums: 'rock',
+      drums: 'pol',
       x:
         '1/8^4:1 1/7^3:1 1/5^1:1 2/8^4:1 1/7^3:1 1/5^1:1 2/8^4:1 2/6^2:1 1/5^1:1 2/8^4:1 2/6^2:1 2/5^1:1 2/8^4:1 2/6^2:1 2/5^1:1 3/7^4:1 | ' +
         '2/6^2:1 2/5^1:1 3/7^4:1 3/5^2:1 2/5^1:1 3/7^4:1 3/5^2:1 3/4^1:1 4/7^3:8~~',
@@ -15729,7 +15096,7 @@ body {
       t: 'Po przekątnej przez cały gryf',
       c: 'b7 1m',
       bpm: [66, 104],
-      drums: 'rock',
+      drums: 'hook',
       x:
         '6/3^1:2 6/5^3:2 5/3^1:2 5/5^3:2 5/7^3:2s 4/5^1:2 4/7^3:2 3/5^1:2 | ' +
         '3/7^3:2 3/9^3:2s 2/8^1:2 2/10^3:2 1/8^1:2 1/10^3:2 1/12^3:4s~~',
@@ -15741,7 +15108,9 @@ body {
       ruchy: ['vib'],
       c: '1m b6 b7 1m',
       bpm: [60, 84],
-      drums: 'rock',
+      drums: 'balada',
+      gtr: 'arp',
+      keys: 'piano',
       x:
         '[vib 2/15^3:6b2~~] 1/12^1:2 1/15^4:2 1/12^1:2 2/15^4:2 2/13^2:2 | [vib 1/15^3:6b2~~] 1/12^1:2 2/15^4:2 1/12^1:2 2/13^2:4~ | ' +
         '2/15^4:4 2/13^2:2 3/14^3:2 3/12^1:8~ | 3/12^1:4 [vib 3/14^3:12~~]',
@@ -15766,7 +15135,7 @@ body {
       ruchy: ['legato'],
       c: '1m b7',
       bpm: [44, 72],
-      drums: 'rock',
+      drums: 'pol',
       x:
         `[legato ${szesc('6/5^1 6/7^3h 6/8^4h 5/5^1 5/7^3h 5/8^4h 4/5^1 4/7^2h 4/9^4h 3/5^1 3/7^2h 3/9^4h 2/6^1 2/8^2h 2/10^4h 1/7^1 1/8^2h 1/10^4h')}] 1/12^4:4s~~ | ` +
         `[legato ${szesc('1/10^4 1/8^2h 1/7^1h 2/10^4 2/8^2h 2/6^1h 3/9^4 3/7^2h 3/5^1h 4/9^4 4/7^2h 4/5^1h 5/8^4 5/7^3h 5/5^1h 6/8^4 6/7^3h 6/5^1h')}] 6/5^1:4~`,
@@ -15776,7 +15145,8 @@ body {
       t: 'Barokowe schody',
       c: '4m b7 b3 1m',
       bpm: [66, 104],
-      drums: 'rock',
+      drums: 'galop',
+      keys: 'organ',
       x:
         '2/10^4:2 2/8^2:2 3/10^4:2 3/9^3:2 3/7^1:4 3/10^4:4 | 2/8^2:2 3/10^4:2 3/9^3:2 3/7^1:2 4/9^3:4 3/7^1:4 | ' +
         '2/8^2:2 3/10^4:2 3/9^3:2 3/7^1:2 4/10^4:4 3/9^3:4 | 3/9^3:2 3/7^1:2 4/10^4:2 4/9^3:2 4/7^1:8~',
@@ -15800,7 +15170,7 @@ body {
       ruchy: ['wtr'],
       c: '1m 1m',
       bpm: [72, 108],
-      drums: 'rock',
+      drums: 'hook',
       gtr: 'none',
       x:
         '[wtr 3/5^1+2/5^1+1/5^1:2> r:2 4/5^1:2 4/7^3:1 r:1] 3/9^2+2/10^3+1/8^1:2> r:6 | ' +
@@ -15814,6 +15184,7 @@ body {
       c: '1m 1m 5 1m',
       bpm: [42, 66],
       drums: 'rock',
+      keys: 'organ',
       x:
         `[sweep ${szesc('3/9^2 2/10^3 1/8^1 1/12^4h 1/8^1h 2/10^3 3/9^2 2/10^3 1/8^1 1/12^4h 1/8^1h 2/10^3')}] 3/9^2:8~ | ` +
         `[sweep ${szesc('3/9^2 2/10^3 1/8^1 1/12^4h 1/8^1h 2/10^3 3/9^2 2/10^3 1/8^1 1/12^4h 1/8^1h 2/10^3')}] 1/8^1:8~ | ` +
@@ -15841,7 +15212,7 @@ body {
       {
         id: 'g6',
         t: 'Gama, która się toczy',
-        min: 13,
+        min: 14,
         temat: 'a',
         nowe: 'stopnie i sekwencje',
         mysl: 'Stopień mówi, co nuta robi, a nie jak się nazywa. {d:b3} jest smutne w każdej tonacji.',
@@ -15916,6 +15287,28 @@ body {
                 razem: true,
                 po: 'To cały akord {k:%m}. Numery te same, nuty inne.',
               },
+            ],
+          },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: trzy nuty',
+            wsk: 'Trzy nuty i jeden akord. Od ostatniej zależy, co całe zdanie znaczy.',
+            c: '1m',
+            bpm: 80,
+            drums: 'balada',
+            gtr: 'arp',
+            okno: [5, 8],
+            struny: [2, 4],
+            pula: ['A', 'C', 'E'],
+            pyt: [
+              '4/7^3:4 3/5^1:2 4/7^3:2 2/5^1:8~ | 3/5^1:2 4/7^3:2 3/5^1:8~ r:4',
+              '2/5^1:4 3/5^1:2 2/5^1:2 3/5^1:4 4/7^3:4 | 3/5^1:4 2/5^1:8~ r:4',
+            ],
+            rady: [
+              'Skończ na {n:A}. To {d:1}, więc zdanie się zamyka.',
+              'Teraz skończ na {n:C}, czyli na {d:b3}. Stoi, ale smutno.',
+              'A teraz na {n:E}, czyli na {d:5}. Słychać różnicę?',
+              'Po swojemu. Ostatnią nutę wybierz, zanim zaczniesz.',
             ],
           },
           { typ: 'gram', fraza: 'trojkami' },
@@ -16058,6 +15451,36 @@ body {
           { typ: 'gram', fraza: 'plyta' },
           { typ: 'gram', t: 'Finał: z progu 3 na scenę', frazy: ['przekatna', 'wysoko', 'plyta'] },
         ],
+      },
+      {
+        id: 'gp2',
+        t: 'Próba',
+        min: 9,
+        proba: true,
+        nowe: 'Nic nowego: stare frazy w innych miejscach i solo na scenie',
+        z: [1, 2],
+        solo: {
+          t: 'Twoja kolej: próg 12',
+          wsk: 'Ten sam box 4, tylko tym razem melodię wymyślasz Ty.',
+          c: '1m b6 b7 1m',
+          bpm: 72,
+          drums: 'balada',
+          gtr: 'arp',
+          keys: 'piano',
+          okno: [12, 15],
+          struny: [1, 3],
+          pula: PENTA,
+          pyt: [
+            '3/14^3:4 2/13^2:2 3/14^3:2 2/15^4:8~ | 2/13^2:2 2/15^4:2 1/12^1:8~ r:4',
+            '1/12^1:4 1/15^4:4 1/12^1:4 2/15^4:4 | 2/13^2:4 2/15^4:8~ r:4',
+          ],
+          rady: [
+            'Skończ w domu: {n:A} na strunie {s:3}, próg 14.',
+            'Na strunie {s:1} podciągnij próg 15 o ton. {n:G} staje się {n:A}.',
+            'Trzy nuty i długa cisza. To też jest odpowiedź.',
+            'Po swojemu, jak na scenie.',
+          ],
+        },
       },
       {
         id: 'g9',
@@ -16321,6 +15744,8 @@ body {
       c: '1m b6 b7 1m',
       bpm: [60, 88],
       drums: 'balada',
+      gtr: 'arp',
+      keys: 'piano',
       x:
         '3/5^2:6~ 3/7^4:2 2/5^1:2 2/6^2:2 2/8^4:4 | 1/5^1:6~ 2/8^4:2 2/6^2:2 2/8^4:2 1/5^1:4 | ' +
         '1/7^3:6~ 1/5^1:2 2/8^4:2 1/5^1:2 1/7^3:4 | 1/8^4:16~~',
@@ -16425,7 +15850,7 @@ body {
       t: 'Akordy i tonacje',
       d: 'Solówka zaczyna opowiadać akordy, a dom się przeprowadza.',
       umiem: [
-        ['trafić w tercję, gdy zmienia się akord', 'g12', 'Prowadź zespół tercjami'],
+        ['trafić w tercję, gdy zmienia się akord', 'g12', 'Twoja kolej: cztery akordy'],
         ['zmienić nastrój jedną nutą', 'g13', 'Otwórz okno'],
         ['przenieść się do e-moll', 'g15', 'Przeprowadzka'],
       ],
@@ -16523,7 +15948,7 @@ body {
       {
         id: 'g12',
         t: 'Solówka, która zna akordy',
-        min: 13,
+        min: 14,
         temat: 'c',
         nowe: 'tercja akordu na „raz”',
         mysl: 'Traf w tercję akordu dokładnie wtedy, gdy akord się zmienia. Solówka zacznie opowiadać harmonię sama.',
@@ -16605,6 +16030,25 @@ body {
             tu: ['C', 'A', 'B'],
           },
           { typ: 'mapa', okno: [4, 8], struny: [1, 3], pula: MOLL, wazne: ['C', 'A', 'B'], karty: ['znajdz', 'fraza'], ile: 6 },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: cztery akordy',
+            wsk: 'Akord zmienia się co takt. Traf w jego tercję, gdy tylko wejdzie.',
+            c: '1m b6 b7 1m',
+            bpm: 76,
+            drums: 'balada',
+            gtr: 'arp',
+            keys: 'piano',
+            okno: [4, 8],
+            struny: [1, 3],
+            pula: MOLL,
+            rady: [
+              'Jedna nuta na takt, sama tercja: {n:C}, {n:A}, {n:B}, {n:C}.',
+              'Tercja na „raz”, a tuż przed nią jedna nuta z gamy.',
+              'Zacznij każdy takt od tercji, potem idź, gdzie chcesz.',
+              'Po swojemu. Niech słychać, kiedy zmienia się akord.',
+            ],
+          },
           { typ: 'gram', fraza: 'dwiegitary' },
           { typ: 'gram', t: 'Finał', frazy: ['opowiada', 'dwiegitary'] },
         ],
@@ -16692,6 +16136,32 @@ body {
           { typ: 'gram', fraza: 'duchy' },
           { typ: 'gram', t: 'Finał', frazy: ['duchy', 'dorycki'] },
         ],
+      },
+      {
+        id: 'gp3',
+        t: 'Próba',
+        min: 9,
+        proba: true,
+        ton: { dom: 'A', tryb: 'dorian' },
+        nowe: 'Nic nowego: stare frazy w nowych miejscach i solo z jasną nutą',
+        z: [2, 3],
+        solo: {
+          t: 'Twoja kolej: jasny moll',
+          wsk: 'Dwa takty {k:Am7}, dwa takty {k:D7}. Zmianę robi jedna nuta.',
+          c: '1m7 1m7 4_7 4_7',
+          bpm: 84,
+          drums: 'funk',
+          gtr: 'funk',
+          keys: 'organ',
+          okno: [4, 8],
+          pula: DORYCKA,
+          rady: [
+            'Nad {k:D7} stań na {n:F#}. Nad {k:Am7} wróć na {n:G} albo {n:E}.',
+            'Krótkie nuty i dziury między nimi, jak w riffie z duchami.',
+            'Jeden motyw przez cztery takty. Zmień w nim tylko jedną nutę.',
+            'Po swojemu.',
+          ],
+        },
       },
       {
         id: 'g14',
@@ -16895,7 +16365,8 @@ body {
       ruchy: ['b5', 'mieszanka'],
       c: '1m 1m 4m 1m',
       bpm: [60, 92],
-      drums: 'rock',
+      drums: 'pol',
+      keys: 'organ',
       x:
         '2/5^1:2 [b5 3/8^4:4> 3/7^3:2h] 3/5^1:2 4/7^3:6~ | 4/5^1:1 4/7^3:1h 3/5^1:2 3/7^3:2 [b5 3/8^4:4~ 2/5^1:6~~] | ' +
         '2/8^4:3 2/5^1:1h 3/7^3:2 3/5^1:2h 3/7^3:8~ | [b5 3/8^4:2 3/7^3:1h 3/5^1:1h] 4/7^3:2 3/5^1:2 4/7^3:8~~',
@@ -16931,7 +16402,8 @@ body {
       t: 'Zaczepka i uśmiech',
       c: '1 b7 4 1',
       bpm: [62, 92],
-      drums: 'hook',
+      drums: 'rock',
+      gtr: 'boogie',
       x:
         '3/5^1:1 3/6^2:1h 2/5^1:2 1/5^1:4~ 2/8^4:2 2/5^1:2h 3/6^2:4~ | 3/7^3:2b2 2/5^1:2 2/8^4:4~ 2/5^1:2 3/7^3:6~ | ' +
         '2/7^3:6~ 2/5^1:2h 3/7^3:8~ | 3/5^1:1 3/6^2:1h 2/5^1:2 3/6^2:4~ 4/7^3:8~~',
@@ -16944,7 +16416,7 @@ body {
       ruchy: ['tap'],
       c: '1m b6 5 1m',
       bpm: [66, 116],
-      drums: 'rock',
+      drums: 'shuffle',
       x: [
         [12, 5, 8],
         [13, 5, 8],
@@ -16961,7 +16433,7 @@ body {
       ruchy: ['tap', 'nurek'],
       c: 'b6 b7 1m 1m',
       bpm: [48, 80],
-      drums: 'rock',
+      drums: 'pol',
       x:
         [
           [13, 5, 8],
@@ -16979,7 +16451,8 @@ body {
       ruchy: ['sweep', 'harm'],
       c: '5_7 5_7 5_7 1m',
       bpm: [44, 72],
-      drums: 'rock',
+      drums: 'hook',
+      keys: 'organ',
       x: `[sweep ${winda(4)}] | [sweep ${winda(7)}] | [sweep ${winda(10)}] | 1/12^3:16~~`,
       d: 'Jeden kształt, trzy piętra, wciąż te same cztery nuty. Na długiej nucie przesuwasz dłoń.',
     },
@@ -16990,6 +16463,8 @@ body {
       c: '4m 5_7 1m 1m',
       bpm: [58, 88],
       drums: 'balada',
+      gtr: 'arp',
+      keys: 'organ',
       x:
         '3/7^3:2 2/6^2:2 1/5^1:4~ 1/8^4:2 1/5^1:2h 2/6^2:4~ | [harm 1/7^4:2 1/4^1:2h 2/6^3:2 3/7^4:2 3/4^1:2h 3/7^4:2h 2/6^3:4~] | ' +
         '2/5^1:6~ 2/8^4:2 1/5^1:8~ | [harm 1/4^1:4] [vib 1/5^2:12~~]',
@@ -17020,7 +16495,7 @@ body {
       ruchy: ['legato'],
       c: '1m b7',
       bpm: [56, 84],
-      drums: 'rock',
+      drums: 'hook',
       x:
         '[legato 4/5^1:4/6 4/7^2:4/6h 4/9^4:4/6h 3/5^1:4/6 3/7^2:4/6h 3/9^4:4/6h 2/6^1:4/6 2/8^2:4/6h 2/10^4:4/6h 1/7^1:4/6 1/8^2:4/6h 1/10^4:4/6h] ' +
         '1/8^2:2 1/7^1:2h 1/8^2:4~ | ' +
@@ -17034,7 +16509,8 @@ body {
       ruchy: ['vib'],
       c: 'b6 b7 1m 1m',
       bpm: [60, 88],
-      drums: 'rock',
+      drums: 'pol',
+      keys: 'organ',
       x:
         '2/13^2:4~ 2/15^4:2 2/13^2:2h 3/14^3:8~ | 2/15^4:4 1/12^1:2 1/15^4:2 2/15^4:8~ | [vib 1/15^3:16b2~~] | ' +
         '1/12^1:4 2/15^4:2 2/13^2:2h 3/14^3:8~~',
@@ -17053,8 +16529,8 @@ body {
       t: 'Solówka z planem',
       d: 'Nuty spoza gamy, prawa ręka na gryfie i jedno podciągnięcie na koniec.',
       umiem: [
-        ['zbudować solo z początkiem i szczytem', 'g20', 'Finał: cała solówka'],
-        ['użyć niebieskiej nuty', 'g16', 'Zatrzymaj się na niebieskiej'],
+        ['zbudować solo z początkiem i szczytem', 'g20', 'Finał: Twoja solówka'],
+        ['użyć niebieskiej nuty', 'g16', 'Twoja kolej: puść niebieską'],
         ['zagrać akord jedną struną', 'g18', 'stuk'],
       ],
     },
@@ -17062,7 +16538,7 @@ body {
       {
         id: 'g16',
         t: 'Niebieska nuta',
-        min: 13,
+        min: 14,
         nowe: 'Eb i skala bluesowa',
         mysl: '{n:Eb} stoi dokładnie między {n:D} i {n:E} i nie należy do gamy. Im dłużej je trzymasz, tym większa ulga, gdy puścisz.',
         ekrany: [
@@ -17122,6 +16598,27 @@ body {
           },
           { typ: 'gram', fraza: 'brud', tu: ['Eb'] },
           { typ: 'mapa', okno: [5, 8], pula: ['A', 'C', 'D', 'Eb', 'E', 'G'], wazne: ['Eb'], karty: ['znajdz', 'nazwij', 'fraza'], ile: 8 },
+          {
+            typ: 'solo',
+            t: 'Twoja kolej: puść niebieską',
+            wsk: 'Im dłużej trzymasz {n:Eb}, tym większa ulga, gdy puścisz.',
+            c: '1m 1m 4m 1m',
+            bpm: 76,
+            drums: 'pol',
+            keys: 'organ',
+            okno: [5, 8],
+            pula: ['A', 'C', 'D', 'Eb', 'E', 'G'],
+            pyt: [
+              '2/5^1:2 3/8^4:4> 3/7^3:2h 3/5^1:2 4/7^3:6~ | 3/5^1:2 3/7^3:2 3/8^4:8~ r:4',
+              '1/5^1:4 2/8^4:2 2/5^1:2 3/7^3:2 3/8^4:6~ | 3/7^3:4 3/8^4:8~ r:4',
+            ],
+            rady: [
+              'Pryma wisi na {n:Eb}. Puść je na {n:D} i wróć do domu.',
+              'Teraz Ty zawieś: {n:Eb} przez całą miarę, potem {n:E} albo {n:D}.',
+              'Jedno {n:Eb} na całą odpowiedź. Niech wszyscy na nie czekają.',
+              'Po swojemu, byle nie kończyć na {n:Eb}.',
+            ],
+          },
           {
             typ: 'wiem',
             t: 'Obce nuty po drodze',
@@ -17312,6 +16809,32 @@ body {
         ],
       },
       {
+        id: 'gp4',
+        t: 'Próba',
+        min: 9,
+        proba: true,
+        ton: { dom: 'A', tryb: 'mixolydian' },
+        nowe: 'Nic nowego: stare frazy w nowych miejscach i solo z uśmiechem',
+        z: [2, 3, 4],
+        solo: {
+          t: 'Twoja kolej: zaczepka i uśmiech',
+          wsk: 'Zespół gra w durze. {n:C} zaczepia, {n:C#} odpowiada.',
+          c: '1 b7 4 1',
+          bpm: 80,
+          drums: 'rock',
+          gtr: 'boogie',
+          okno: [5, 8],
+          struny: [1, 4],
+          pula: ['A', 'B', 'C', 'C#', 'D', 'E', 'F#', 'G'],
+          rady: [
+            'Nad {k:A} zagraj {n:C} i od razu dopchnij je do {n:C#}.',
+            'Nad {k:G} celuj w {n:B}, nad {k:D} w {n:F#}.',
+            'Zaczepka przez dwa takty, uśmiech w ostatnim.',
+            'Po swojemu. Zostaw zespołowi jeden takt.',
+          ],
+        },
+      },
+      {
         id: 'g19',
         t: 'Akord bez domu',
         min: 13,
@@ -17392,7 +16915,7 @@ body {
       {
         id: 'g20',
         t: 'Solówka w czterech zdaniach',
-        min: 15,
+        min: 16,
         nowe: 'plan całej solówki',
         mysl: 'Zaczepka, odpowiedź, rozpędzenie i jedna nuta na koniec. Dziesięć taktów, a słucha się jak historii.',
         ekrany: [
@@ -17460,7 +16983,24 @@ body {
           { typ: 'gram', fraza: 'rozped' },
           { typ: 'mapa', okno: [12, 15], pula: MOLL, karty: ['nazwij', 'fraza'], ile: 6 },
           { typ: 'gram', fraza: 'krzyk' },
-          { typ: 'gram', t: 'Finał: cała solówka', frazy: ['motyw', 'odpowiedz', 'rozped', 'krzyk'], bpm: [60, 92] },
+          { typ: 'gram', t: 'Cała solówka', frazy: ['motyw', 'odpowiedz', 'rozped', 'krzyk'], bpm: [60, 92] },
+          {
+            typ: 'solo',
+            t: 'Finał: Twoja solówka',
+            wsk: 'Ten sam plan, Twoje nuty. Na kablu możesz wyjechać z tej pozycji, dokąd chcesz.',
+            c: '1m b6 b7 1m b6 b7 1m 1m',
+            bpm: 76,
+            drums: 'rock',
+            keys: 'organ',
+            okno: [4, 8],
+            pula: MOLL,
+            plan: [
+              ['Zaczepka', 'Krótki motyw, dwa razy ten sam. Zostaw pytanie.'],
+              ['Odpowiedź', 'Ten sam rytm, ale skończ w domu.'],
+              ['Rozpędzenie', 'Więcej nut i coraz wyżej. Jeszcze nie kończ.'],
+              ['Szczyt', 'Jedna nuta, najwyższa pod ręką. Trzymaj ją i nic więcej.'],
+            ],
+          },
         ],
       },
       {
@@ -17503,7 +17043,7 @@ body {
       t: 'Akord za wcześnie',
       c: '1_5 b6_5',
       bpm: [72, 112],
-      drums: 'rock',
+      drums: 'hook',
       gtr: 'none',
       x: `${m(7)} 6/1^1+5/3^3:6> | ${razy(5, '6/1^1:2m')} 5/0+4/2^1:2>`,
       d: 'Zespół zmienia akord na „raz”, a Ty już na ostatnim „i” przed nim. Potem nie dokładaj nic na „raz”, bo zniknie cały efekt.',
@@ -17535,7 +17075,7 @@ body {
       t: 'Zwrotka',
       c: '1_5 1_5',
       bpm: [72, 116],
-      drums: 'rock',
+      drums: 'galop',
       gtr: 'none',
       x: `${kop} ${kop} ${m(2)} 6/3^1+5/5^3:2> 6/4^1+5/6^3:2> | 5/0+4/2^1:4> ${m(3)} 5/3^3:2> 5/2^2:2h 5/1^1:2h`,
       d: 'W pierwszym takcie {n:G#} pcha do domu od dołu, w drugim {n:B} i {n:Bb} schodzą do niego z góry.',
@@ -17554,7 +17094,7 @@ body {
       t: 'Przejście',
       c: 'b6_5 b7_5 b6_5 b7_5',
       bpm: [76, 116],
-      drums: 'rock',
+      drums: 'pol',
       gtr: 'none',
       keys: 'organ',
       x: [
@@ -17570,7 +17110,8 @@ body {
       t: 'Raz sama, raz podwojona',
       c: 'b3 b3',
       bpm: [66, 100],
-      drums: 'rock',
+      drums: 'pol',
+      gtr: 'arp',
       x: '3/9^3:6 3/12^3:2s 3/9^3:8s~ | 5/7^1+3/9^3:6> 5/10^1+3/12^3:2s 5/7^1+3/9^3:8s~',
       d: 'Najpierw sama melodia, potem ta sama w oktawie. Struna {s:4} jest między nimi: przykryj ją wskazującym, żeby milczała.',
     },
@@ -17590,7 +17131,7 @@ body {
     },
     /* ---- g25 ---- */
     wstawka: {
-      t: 'Trzy takty riffu, czwarty Twój',
+      t: 'Riff z wstawką',
       kto: 'rhoads',
       ruchy: ['wstawka', 'b5'],
       c: '1_5 1_5 1_5 1_5',
@@ -17655,7 +17196,7 @@ body {
       umiem: [
         ['zagrać numer od początku do końca', 'gk5', 'Wilk na autostradzie'],
         ['wyprzedzić miarę akordem', 'g21', 'pchaj'],
-        ['wejść z wstawką w czwartym takcie', 'g25', 'wstawka'],
+        ['wejść z wstawką w czwartym takcie', 'g25', 'Czwarty takt jest Twój'],
       ],
     },
     [
@@ -17920,6 +17461,31 @@ body {
         ],
       },
       {
+        id: 'gp5',
+        t: 'Próba',
+        min: 9,
+        proba: true,
+        nowe: 'Nic nowego: stare frazy w nowych miejscach i solo, które podnosi ciśnienie',
+        z: [3, 4, 5],
+        solo: {
+          t: 'Twoja kolej: do progu refrenu',
+          wsk: 'Najpierw zwrotka, potem przejście. Solo rośnie razem z nimi.',
+          c: '1_5 1_5 1_5 1_5 b6 b7 b6 b7',
+          bpm: 84,
+          drums: 'galop',
+          gtr: 'chug',
+          keys: 'organ',
+          okno: [5, 8],
+          pula: ['A', 'C', 'D', 'E', 'G'],
+          plan: [
+            ['Nisko', 'Skradaj się: trzy grube struny, mało nut.'],
+            ['Powtórz', 'To samo jeszcze raz, tylko z innym końcem.'],
+            ['W górę', 'Akordy ruszyły. Idź na cienkie struny.'],
+            ['Szczyt', 'Najwyższa nuta, a ostatnia miara pusta.'],
+          ],
+        },
+      },
+      {
         id: 'g24',
         t: 'Refren się otwiera',
         min: 13,
@@ -18012,7 +17578,7 @@ body {
       {
         id: 'g25',
         t: 'Czwarty takt jest Twój',
-        min: 14,
+        min: 15,
         nowe: 'wstawki między riffem i solówka numeru',
         temat: 'j',
         mysl: 'Muzyka oddycha czwórkami. Trzy takty trzymasz riff, w czwartym mówisz coś od siebie i na „raz” jesteś z powrotem.',
@@ -18083,6 +17649,24 @@ body {
             ],
           },
           { typ: 'gram', fraza: 'wstawka' },
+          {
+            typ: 'solo',
+            t: 'Czwarty takt jest Twój',
+            wsk: 'Wstawki nie ma w tabie, bo wymyślasz ją Ty. Na „raz” riff wraca.',
+            c: '1_5',
+            bpm: 88,
+            drums: 'rock',
+            gra: 'riff',
+            wolne: 1,
+            okno: [5, 8],
+            pula: ['A', 'C', 'D', 'Eb', 'E', 'G'],
+            rady: [
+              'Dwie nuty wystarczą. Skończ na {n:A}, zanim wróci riff.',
+              'Zejdź z góry: {n:Eb}, {n:D}, {n:C}, {n:A}.',
+              'Zacznij dopiero na „dwa”. Cisza też jest wstawką.',
+              'Ten takt jest cały Twój.',
+            ],
+          },
           { typ: 'mapa', okno: [5, 8], pula: ['A', 'C', 'D', 'Eb', 'E', 'G'], wazne: ['A', 'Eb'], karty: ['fraza', 'nazwij'], ile: 7 },
           { typ: 'gram', fraza: 'solowka' },
           { typ: 'gram', t: 'Finał: refren, solówka, koniec', frazy: ['refren', 'solowka', 'rozbieg', 'ostatni'], bpm: [70, 108] },
@@ -18126,9 +17710,13 @@ body {
            gitara:      fraza albo frazy[] z P.FRAZY (paczka może mieć własne), tu?
      nowe  pianino:     losowe takty: reka, pula[], pulaL?, rytm[], takty, ile, puls?, dom?
      mapa  gitara:      losowe karty: okno [próg, próg], struny?, pula[], wazne?, karty[], ile
-     solo  „Twoja kolej”, jedyny ekran bez dobrej odpowiedzi: zespół gra i nie staje.
+     solo  „Twoja kolej”, jedyny ekran, na którym nie ma złej odpowiedzi: zespół gra i nie staje.
            t, wsk?, c, bpm, drums, gtr?, keys?, okno i struny? (gitara) albo klaw (pianino), pula[] nazw nut, rundy?
            pyt[]        dwa takty Prymy (fraza albo nuty), dwa takty gracza; bez pyt solo przez całą formę
+           wolne        1 albo 2 ostatnie takty z czwórki są gracza, wcześniej zespół gra riff z pola gra (id frazy);
+                        gra bez wolne to riff pod całą formą
+           plan[]       [[nazwa, zadanie], …]: cała forma podzielona po równo na zdania
+           petla        bez końca, do „Stop”: tak działa Jam
            rady[]       po jednym krótkim zadaniu na rundę
            echo         powtórz dokładnie to, co było słychać; frazy losują się z puli i tylko tu wiadomo, co jest dobrze
 
@@ -18153,9 +17741,15 @@ body {
     const A = S.data.linie || (S.data.linie = {});
     const q = A[l] || (A[l] = { done: {}, ekran: {}, frazy: {}, at: 0 });
     if (!q.kiedy) q.kiedy = {}; // ostatnie przejście każdej frazy; starsze zapisy tego nie mają
+    if (!q.znak) q.znak = {}; // po czym poznać ekran, na którym ktoś jest, gdy numery się przesuną; też od niedawna
     return q;
   };
   const stacje = l => LINIE[l].stacje.concat(extra[l]);
+  const znak = e =>
+    [
+      e.typ,
+      e.t || e.fraza || (e.frazy || []).join('+') || e.pyt || [e.reka, e.okno, e.rytm, e.pula, e.pulaL].filter(Boolean).join(' '),
+    ].join(' ');
   /* tempa, długość i tytuł ekranu „gram”. Składanie fraz jest drogie, a ekran się nie zmienia, więc liczy się raz */
   const SKROT = new WeakMap();
   function skrot(l, s, e) {
@@ -18174,15 +17768,22 @@ body {
     stacja: (l, id) => LINIE[l] && stacje(l).find(s => s.id === id),
     zrobiona: (l, id) => !!stan(l).done[id],
     /* następna po tej, którą ostatnio skończono; kto przeskoczył do dalszego rozdziału, idzie stamtąd.
+       Próba, która doszła później, nie wchodzi przed zaczętą stację, tylko czeka na koncert rozdziału.
        Gdy dalej nic nie zostało, wraca do pominiętych. null, gdy przejechane wszystko */
     dalej(l) {
       const A = LINIE[l].stacje,
-        d = stan(l).done;
+        d = stan(l).done,
+        zaczeta = s => stan(l).ekran[s.id] != null;
       let i = -1;
       A.forEach((s, j) => {
         if (d[s.id] && (i < 0 || d[s.id] >= d[A[i].id])) i = j;
       });
-      return A.slice(i + 1).find(s => !d[s.id]) || A.find(s => !d[s.id]) || null;
+      const zostalo = A.slice(i + 1).filter(s => !d[s.id]),
+        nx = zostalo[0],
+        po = nx && nx.proba && !zaczeta(nx) && zostalo.find(s => !s.proba);
+      if (po && zaczeta(po)) return po;
+      if (nx && nx.koncert && !zaczeta(nx)) return A.find(s => s.proba && s.r === nx.r && !d[s.id]) || nx;
+      return nx || A.find(s => !d[s.id]) || null;
     },
     rozdzial: (l, nr) => LINIE[l].rozdzialy.find(r => r.nr === nr) || null,
     /* wyżej ta, na której było coś ostatnio; na starcie pianino */
@@ -18191,16 +17792,30 @@ body {
       const q = stan(l);
       return Object.keys(q.done).length > 0 && q.at > 0 && Date.now() - q.at > PRZERWA * DZIEN;
     },
-    dotknij(l, id, ekran) {
+    znak,
+    dotknij(l, id, ekran, e) {
       const q = stan(l);
       q.at = Date.now();
       if (id) q.ekran[id] = ekran;
+      if (id && e) q.znak[id] = znak(e);
       S.touch();
+    },
+    /* numer ekranu, na którym ktoś skończył. Gdy do stacji coś doszło, szuka tego samego ekranu obok.
+       Zapis bez znaku trafia najwyżej o tyle ekranów wstecz, ile ich doszło, nigdy do przodu */
+    ekran(l, st) {
+      const q = stan(l),
+        E = st.ekrany,
+        i = q.ekran[st.id] || 0,
+        z = q.znak[st.id];
+      if (!z || (E[i] && znak(E[i]) === z)) return Math.min(E.length - 1, i);
+      const te = E.flatMap((e, j) => (Math.abs(j - i) < 4 && znak(e) === z ? [j] : [])); // dalej to już inna, taka sama mapa
+      return te.length ? te.sort((a, b) => Math.abs(a - i) - Math.abs(b - i))[0] : Math.min(E.length - 1, i);
     },
     zalicz(l, id) {
       const q = stan(l);
       if (!q.done[id]) q.done[id] = Date.now();
       delete q.ekran[id];
+      delete q.znak[id];
       if (q.uklad) delete q.uklad[id]; // próba zagrana drugi raz układa się od nowa
       q.at = Date.now();
       S.touch();
@@ -18716,6 +18331,12 @@ body {
       E.push(at + ': ' + e.message);
     }
   }
+  /* w shuffle druga ósemka czeka na trzecią nutę trioli, więc szesnastka po niej i sekstola nie mają się gdzie zmieścić */
+  const kulawe = L =>
+    L.some(t => {
+      const p = t % 4;
+      return p > 2.7 || (p > 2.01 && p < 2.6) || (p > 2.6 && L.some(x => Math.abs(x - (t - p) - 2) < 0.01));
+    });
   const domPc = ton => T.lofToPc(T.parseNote((ton && ton.dom) || 'A'));
   function sprawdzFraze(f, E, at, ton) {
     if (!f || typeof f !== 'object') return E.push(at + ': nie ma takiej frazy');
@@ -18724,6 +18345,7 @@ body {
         n = P.Band.chordsOf(f.c).length;
       if (Math.abs(ev.total - n * 16) > 0.01) E.push(`${at}: fraza ma ${ev.total} szesnastek, a akordów jest na ${n * 16}`);
       P.Palce.sprawdz(ev, { wprost: true, pryma: f.ton ? T.lofToPc(T.parseNote(f.ton)) : domPc(ton) }).forEach(x => E.push(at + ': ' + x));
+      if (f.drums === 'shuffle' && kulawe(ev.map(x => x.t))) E.push(at + '.drums: na shuffle mieszczą się ósemki i triole, nie szesnastki');
     } catch (e) {
       E.push(at + ': ' + e.message);
     }
@@ -18841,6 +18463,8 @@ body {
         if (e.R && e.L && e.R.split('|').length !== e.L.split('|').length) zle(at, 'ręce mają różną liczbę taktów');
         if (e.tryb && e.tryb !== 'puls') zle(at + '.tryb', 'tylko „puls” albo nic');
         if (e.niespodzianka) pulaP(e.niespodzianka.pula, 'niespodzianka.pula');
+        if (e.zespol && Array.isArray(e.zespol.drums) && e.zespol.drums.length !== (e.zespol.czesci || e.czesci || []).length)
+          zle(at + '.zespol.drums', 'lista bębnów ma mieć tyle pozycji, ile jest części');
         if (e.zespol && e.zespol.riff) {
           const brak = e.zespol.riff.filter(id => id !== '-' && !P.FRAZY[id]),
             ile = e.zespol.riff.reduce(
@@ -19406,7 +19030,7 @@ body {
   /* o: {R, L, bpm, drums, cicho: ręka grana ciszej, bas: lewa ręka na basie, lead, loop, ktoreGra(hand) -> bool,
      c: akordy zespołu na takty, wtedy grają też bas i gitara (gtr, keys), przesun: półtony,
      riff: frazy z P.FRAZY, które gitara zespołu gra takt po takcie zamiast akordów ('-' to takt akordów),
-     czesci: takty, od których zaczyna się nowa część, koda: na koniec wspólne uderzenie zespołu,
+     czesci: takty, od których zaczyna się nowa część (drums, gtr i keys mogą być wtedy listą na części), koda: na koniec wspólne uderzenie zespołu,
      stop: tym uderzeniem jest ostatni takt,
      przyspiesz: ile razy szybciej na końcu niż na początku, onNuta(midi, sekundy), onT(t, takt), onEnd, onCount, onSched(t, czas, d)} */
   function nuty(o) {
@@ -19417,16 +19041,19 @@ body {
       gra = o.ktoreGra || (() => true),
       N = Math.ceil(M.total / 16),
       riff = (o.riff || []).flatMap(id => (id === '-' ? [null] : B.riff(P.FRAZY[id].x, przesun))),
-      bars = Array.from({ length: N }, (_, i) => ({
-        chord: C ? C[i % C.length] : dom(),
-        ev: riff[i] || null,
-        drums: o.stop && i === N - 1 ? 'stop' : o.drums || 'cisza',
-        gtr: (C && o.gtr) || 'none',
-        keys: (C && o.keys) || null,
-        bass: C && !o.bas ? '' : 'none',
-        crash: !!o.drums && (!i || (o.czesci || []).includes(i) || (!!o.stop && i === N - 1)),
-        fill: !!o.drums && i === N - 1,
-      }));
+      bars = Array.from({ length: N }, (_, i) => {
+        const z = B.sklad(o, i);
+        return {
+          chord: C ? C[i % C.length] : dom(),
+          ev: riff[i] || null,
+          drums: o.stop && i === N - 1 ? 'stop' : z.drums || 'cisza',
+          gtr: (C && z.gtr) || 'none',
+          keys: (C && z.keys) || null,
+          bass: C && !o.bas ? '' : 'none',
+          crash: !!o.drums && (!i || (o.czesci || []).includes(i) || (!!o.stop && i === N - 1)),
+          fill: !!o.drums && i === N - 1,
+        };
+      });
     A.ensure();
     A.setKeys(P.Graj.klawisze);
     B.play({
@@ -19497,7 +19124,7 @@ body {
         u = d;
         z.ev.forEach((e, j) => {
           if (e.t < pos - 0.001 || e.t >= pos + 0.999) return;
-          const at = t + (e.t - pos) * d,
+          const at = t + B.odKroku(z.takty[i], k, e.t - pos) * d,
             f = z.czesci[e.czesc].f,
             g = f.kto && P.gitarzysta(f.kto),
             nx = z.ev[j + 1],
@@ -19586,6 +19213,7 @@ body {
         gtr: g.gtr,
         keys: g.keys,
         riff: g.riff,
+        czesci: g.czesci,
         przesun: g.przesun,
         przyspiesz: g.przyspiesz,
         lead: !!g.drums && !g.bezOdliczania,
@@ -19645,7 +19273,7 @@ body {
   'use strict';
   const T = P.T,
     { plural } = P.U,
-    RUNDA = 4, // takty: dwa pytania, dwa odpowiedzi
+    RUNDA = 4, // takty: dwa pytania, dwa odpowiedzi, a przy wstawce riff i wolne takty na końcu
     ODDECH = 7.5, // tyle szesnastek bez nowej nuty kończy zdanie: pół taktu, z zapasem na nierówną rękę
     CIAG = 48, // granie bez oddechu przez trzy takty to już nie zdanie
     MALO = 3; // z mniejszej liczby nut nic nie wynika
@@ -19677,7 +19305,8 @@ body {
 
   /* ---------------------------------------------------------------- akordy i pytania */
   const akordy = e => P.Band.chordsOf(e.c).map(([d, q]) => P.Chord.chord(P.Ton.lof + T.degLof(d), q));
-  const skladniki = c => P.Chord.QUAL[c.q].map(d => T.lofToPc(c.root + T.degLof(d)));
+  const lofy = c => P.Chord.QUAL[c.q].map(d => c.root + T.degLof(d));
+  const skladniki = c => lofy(c).map(T.lofToPc);
   /* pytanie to id frazy albo nuty wprost, na gitarze „3/7^3:4 …”, na pianinie „a4:4 …”; zawsze dwa takty */
   function pytanie(x, l, wlasne = {}) {
     if (l === 'gitara') {
@@ -19690,9 +19319,17 @@ body {
     ev.total = M.total;
     return ev;
   }
-  const tryb = e => (e.echo ? 'echo' : e.pyt ? 'pytanie' : 'forma');
-  /* ile razy: pytań, fraz do powtórzenia albo przejść całej formy, razem koło czterdziestu sekund */
-  const rundy = e => e.rundy || { echo: 5, pytanie: 4, forma: Math.max(1, Math.round(16 / P.Band.chordsOf(e.c).length)) }[tryb(e)];
+  const tryb = e => (e.echo ? 'echo' : e.pyt ? 'pytanie' : e.wolne ? 'wstawka' : 'forma');
+  /* takty jednej rundy i te z jej początku, które należą do Prymy albo do riffu; reszta jest gracza */
+  const uklad = e => {
+    const t = tryb(e);
+    return t === 'forma' ? [P.Band.chordsOf(e.c).length, 0] : [RUNDA, t === 'wstawka' ? RUNDA - e.wolne : 2];
+  };
+  /* ile razy: pytań, fraz do powtórzenia, wstawek albo przejść całej formy, razem koło czterdziestu sekund. Pętla idzie do „Stop” */
+  const rundy = e =>
+    e.petla ? Infinity : e.rundy || { echo: 5, pytanie: 4, wstawka: 4, forma: Math.max(1, Math.round(16 / uklad(e)[0])) }[tryb(e)];
+  /* `gra`: fraza z P.FRAZY, którą gitara zespołu gra pod spodem zamiast akordów, takt po takcie */
+  const riff = e => (e.gra ? P.Band.riff(P.FRAZY[e.gra].x) : null);
 
   /* ---------------------------------------------------------------- echo: krótka fraza, której wcześniej nie było */
   const RYTMY = {
@@ -19809,16 +19446,18 @@ body {
           : !n
             ? `${zadna} z ${z} ${ich} nie kończy się na nucie akordu. Pełne kropki pokazują, gdzie stanąć.`
             : `${n} z ${z} ${ich} ${plural(n, 'kończy', 'kończą', 'kończy').split(' ')[1]} się na nucie akordu.`;
-  /* Z: zagrane nuty; o: {akord(t) -> klasy wysokości, tury: [[od, do], …] w szesnastkach, gdy gracz odpowiadał}
+  const ODPOWIEDZ = ['Odpowiedź', 'odpowiedzi', 'Każda', 'Żadna', 'Obie odpowiedzi'],
+    WSTAWKA = ['Wstawka', 'wstawek', 'Każda', 'Żadna', 'Obie wstawki'];
+  /* Z: zagrane nuty; o: {akord(t) -> klasy wysokości, tury: [[od, do], …] w szesnastkach, gdy gracz odpowiadał, wstawka: tury to wstawki}
      -> najwyżej dwa zdania; pusto, gdy nut jest za mało */
-  function opis(Z, { akord, tury }) {
+  function opis(Z, { akord, tury, wstawka }) {
     const out = [];
     Z = Z.slice().sort((a, b) => a.t - b.t);
     if (Z.length < MALO) return out;
     if (tury) {
       /* przedtakt i ogon frazy też należą do odpowiedzi */
       const G = tury.map(([a, b]) => Z.filter(z => z.t >= a - 3 && z.t < b + 1)).filter(L => L.length);
-      if (G.length) out.push(naAkordzie(koncowki(G, akord), G.length, ['Odpowiedź', 'odpowiedzi', 'Każda', 'Żadna', 'Obie odpowiedzi']));
+      if (G.length) out.push(naAkordzie(koncowki(G, akord), G.length, wstawka ? WSTAWKA : ODPOWIEDZ));
     } else {
       const G = zdania(Z),
         naKoncu = () => out.push(naAkordzie(koncowki(G, akord), G.length, ['Zdanie', 'zdań', 'Każde', 'Żadne', 'Oba']));
@@ -19841,6 +19480,42 @@ body {
     return out;
   }
 
+  /* ---------------------------------------------------------------- jam */
+  /* p: progresja z P.Band.PROG, pc: pryma, bpm albo nic. Ekran `solo` w pętli i tonacja, w której stoi.
+     Gitara dostaje pozycję z prymą na najgrubszej strunie, pianino dwie oktawy od miejsca koło środka */
+  function jam(p, pc0, bpm, l) {
+    const lof = T.bestRoot(pc0, p.mode),
+      nuty = T.SCALES[p.mode].deg.map(d => zapis(lof + T.degLof(d))),
+      ton = { dom: zapis(lof), tryb: p.mode },
+      e = {
+        typ: 'solo',
+        petla: true,
+        t: `${p.t}, ${zapis(lof)}`,
+        wsk: p.aim,
+        c: p.c,
+        bpm: bpm || p.bpm,
+        drums: p.drums,
+        gtr: p.gtr,
+        keys: p.keys,
+        pula: nuty,
+      };
+    if (l === 'gitara') {
+      const szer = nuty.length > 5 ? 1 : 0; // siedem nut sięga jeden próg pod prymę
+      let f = T.mod(pc0 - 4, 12) || 12;
+      if (f - szer < 1) f += 12;
+      return { ton, e: Object.assign(e, { okno: [f - szer, f + 3] }) };
+    }
+    const od = 52 + T.mod(pc0 - 52, 12);
+    return { ton, e: Object.assign(e, { klaw: [klawisz(od, lof), klawisz(od + 24, lof)] }) };
+  }
+  /* wysokość jako klawisz w zapisie nut: 61 to „c#4” albo „db4” */
+  function klawisz(m, lof) {
+    const n = zapis(lof),
+      k = n[0].toLowerCase() + n.slice(1);
+    for (let o = 0; o < 9; o++) if (midi(k + o) === m) return k + o;
+    return null;
+  }
+
   /* ---------------------------------------------------------------- sprawdzian ekranu */
   /* pryma: klasa wysokości domu stacji, bo w sprawdzianie nie jest ona jeszcze ustawiona; zle(miejsce, opis) zbiera błędy */
   function sprawdz(e, l, wlasne, pryma, zle) {
@@ -19860,8 +19535,26 @@ body {
     const L = pola(e, l);
     e.pula.forEach(n => L.some(q => q.n === n) || zle('.pula', n + ' nie leży w tym oknie'));
     if (tryb(e) !== 'forma' && ![1, 2].includes(C.length) && C.length % RUNDA)
-      zle('.c', 'przy pytaniach i echu: 1, 2, 4, 8 albo 12 taktów, żeby każda runda zaczynała się na początku');
+      zle('.c', 'przy pytaniach, wstawkach i echu: 1, 2, 4, 8 albo 12 taktów, żeby każda runda zaczynała się na początku');
     if (e.echo && e.pyt) zle('.pyt', 'echo samo losuje frazy');
+    if (e.wolne != null && (e.echo || e.pyt || ![1, 2].includes(e.wolne)))
+      zle('.wolne', 'ostatni takt albo dwa z każdej czwórki, bez pyt i echo');
+    if (e.gra != null) {
+      const n = P.FRAZY[e.gra] && riff(e).length;
+      if (!n) zle('.gra', 'nie ma frazy ' + e.gra);
+      else if (e.echo || e.pyt) zle('.gra', 'riff pod spodem tylko przy całej formie i przy wstawkach');
+      else if (uklad(e)[0] % n)
+        zle('.gra', `riff ma ${n} ${plural(n, 'takt', 'takty', 'taktów').split(' ')[1]} i nie mieści się równo w rundzie`);
+    }
+    if (e.plan != null) {
+      const n = Array.isArray(e.plan) ? e.plan.length : 0;
+      if (tryb(e) !== 'forma' || !n || uklad(e)[0] % n) zle('.plan', 'tylko przy całej formie, po równo taktów na każde zdanie');
+      else
+        e.plan.forEach((x, i) => {
+          const [co, jak] = x || [];
+          if (!co || co.length > 11 || !jak || jak.length > 90) zle(`.plan[${i}]`, '[nazwa do 11 znaków, co zrobić, do 90 znaków]');
+        });
+    }
     if (e.echo && l === 'pianino' && L.length < 3) zle('.pula', 'echo potrzebuje co najmniej trzech klawiszy');
     if (e.rundy != null && !(e.rundy >= 1 && e.rundy <= 12)) zle('.rundy', '1 do 12');
     (e.rady || []).forEach((x, i) => x.length > 90 && zle(`.rady[${i}]`, 'jedno krótkie zadanie, do 90 znaków'));
@@ -19885,7 +19578,26 @@ body {
       }
     });
   }
-  P.Solo = { RUNDA, pola, pole, akordy, skladniki, pytanie, tryb, rundy, echo, porownaj, roznica, zdania, opis, sprawdz };
+  P.Solo = {
+    RUNDA,
+    pola,
+    pole,
+    akordy,
+    skladniki,
+    nazwy: c => lofy(c).map(zapis),
+    pytanie,
+    tryb,
+    uklad,
+    riff,
+    rundy,
+    echo,
+    porownaj,
+    roznica,
+    zdania,
+    opis,
+    jam,
+    sprawdz,
+  };
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -19893,8 +19605,8 @@ body {
 /* ============================================================================
    Pryma / gitarzyści: skąd biorą się ćwiczenia „w stylu”. Każdy ma ruchy opisane
    na podstawie lekcji i wywiadów z listy `zrodla` (zr = numer na liście); ruch bez
-   zr to interpretacja Prymy. Zagrywki są nasze, nie z płyt: gra je solista w Jamie,
-   a stacje na linii gitary odwołują się do ruchów po id.
+   zr to interpretacja Prymy. Stacje na linii gitary odwołują się do ruchów po id.
+   Zagrywki są nasze, nie z płyt: materiał na stacje, dziś nie gra ich żaden ekran.
    `reka` to vibrato: d = głębokość w półtonach, r = drgania na sekundę.
    ========================================================================== */
 (function (P) {
@@ -20602,7 +20314,7 @@ body {
   /* wszystkie przebrania, w których tę frazę da się zagrać: [{prog} | {beben} | {brzmienie}] */
   function przebrania(l, s, e) {
     if (l === 'pianino') {
-      const b = (e.zespol && e.zespol.drums) || 'rock';
+      const b = [].concat((e.zespol && e.zespol.drums) || 'rock')[0];
       return [{ brzmienie: s.organy ? 'piano' : 'organ' }].concat(BEBNY[b].map(x => ({ beben: x })));
     }
     const f = (s.frazy || {})[e.fraza] || P.FRAZY[e.fraza],
@@ -20701,7 +20413,7 @@ body {
     const P0 = przebrania(l, stara.s, stara.e),
       mocne = P0.filter(p => p.prog),
       jak = los(mocne.length && rng() < 0.75 ? mocne : P0, rng);
-    const skad = q => ({ ze: q.s.id, i: q.i });
+    const skad = q => ({ ze: q.s.id, i: q.i, zn: L.znak(q.e) });
     const k = karty.sort((a, b) => b.w - a.w)[0];
     return [
       Object.assign({ co: 'karty' }, skad(k.q)),
@@ -20736,7 +20448,14 @@ body {
   function proba(l, st, rng) {
     const q = L.stan(l),
       Q = q.uklad || (q.uklad = {}),
-      zyje = U => U && U.length === 4 && U.every(u => ((L.stacja(l, u.ze) || {}).ekrany || [])[u.i]);
+      /* gdy do starej stacji coś doszło i pod numerem leży inny ekran, próba układa się od nowa */
+      zyje = U =>
+        U &&
+        U.length === 4 &&
+        U.every(u => {
+          const e = ((L.stacja(l, u.ze) || {}).ekrany || [])[u.i];
+          return e && (!u.zn || L.znak(e) === u.zn);
+        });
     if (!zyje(Q[st.id])) {
       Q[st.id] = uklad(l, st, rng);
       S.touch();
@@ -22301,21 +22020,6 @@ body {
   'use strict';
   const { h } = P.U;
   P.Views = {};
-  /* panel i papier na górze, pod spodem gryf i klawiatura */
-  function workspace(root, cls = '') {
-    const trio = P.Trio(),
-      panel = h('section', { class: 'panel' }),
-      wide = h('div', { class: 'widebox' });
-    const el = h(
-      'div',
-      { class: 'work ' + cls },
-      h('div', { class: 'deck' }, panel, h('aside', { class: 'staffbox' }, trio.staffEl)),
-      wide,
-      trio.mirrors,
-    );
-    root.appendChild(el);
-    return { trio, panel, wide, el, staffbox: el.querySelector('.staffbox') };
-  }
   const select = (label, list, val, on) =>
     h(
       'select',
@@ -22323,7 +22027,6 @@ body {
       list.map(([v, t]) => h('option', { value: v, selected: String(v) === String(val) }, t)),
     );
   P.VH = {
-    workspace,
     select,
     go(r) {
       location.hash = '#' + r;
@@ -22563,6 +22266,8 @@ body {
   const LOSOWE = l => P.LINIE[l].stacje[0].ekrany.find(e => e.typ === (l === 'pianino' ? 'nowe' : 'mapa'));
   P.zlosowa = zlosowa;
 
+  P.odtwarzacz = odtwarzacz;
+
   V.stacja = (root, l, id, od) => {
     const st = P.LINIE[l] && (id === 'rozgrzewka' || id === 'codziennie' ? zlosowa(l, id) : L.stacja(l, id));
     return st ? odtwarzacz(root, l, st, od, '#linie') : V.linie(root);
@@ -22612,7 +22317,7 @@ body {
       ui.wlasne = s.frazy || {};
     }
     let przypOd = 0; // od kiedy leci przypomnienie: świeże przejście zmienia „Pomiń” w „Dalej”
-    let i = od != null && od !== '' ? Math.max(0, Math.min(n - 1, +od || 0)) : st.poza ? 0 : Math.min(n - 1, L.stan(l).ekran[st.id] || 0),
+    let i = od != null && od !== '' ? Math.max(0, Math.min(n - 1, +od || 0)) : st.poza ? 0 : L.ekran(l, st),
       ek = null;
     const seg = h('div', { class: 'st-seg', role: 'img' }),
       box = h('div', { class: 'st-box' }),
@@ -22696,7 +22401,7 @@ body {
         L.stan(l).przyp = przyp.klucz;
         przypOd = Date.now() - 1;
       }
-      if (!st.poza && i >= 0) L.dotknij(l, st.id, i);
+      if (!st.poza && i >= 0) L.dotknij(l, st.id, i, e);
       ustaw(e);
       tyt.textContent = i < 0 ? 'Przypomnienie' : st.t;
       seg.setAttribute('aria-label', i < 0 ? `Przypomnienie, potem ${plural(n, 'ekran', 'ekrany', 'ekranów')}` : `Ekran ${i + 1} z ${n}`);
@@ -22833,7 +22538,7 @@ body {
             sekcja(
               'Gitara',
               null,
-              kafel('#jam', 'Jam', 'solo albo akordy z zespołem'),
+              kafel('#jam', 'Jam', 'solo z zespołem, ile chcesz'),
               kafel(
                 '#taby',
                 'Taby',
@@ -22849,6 +22554,7 @@ body {
             sekcja(
               'Pianino',
               null,
+              kafel('#jam/pianino', 'Jam', 'solo z zespołem, ile chcesz'),
               kafel('#stacja/pianino/codziennie', 'Nowe takty', 'świeże karty, dwie minuty'),
               kafel('#utwory', 'Utwory', plural(P.PIECES.length, 'kawałek', 'kawałki', 'kawałków') + ' z nut'),
             ),
@@ -25903,9 +25609,10 @@ body {
 </script>
 <script data-module="56-solo.js">
 /* ============================================================================
-   Pryma / „Twoja kolej”: jedyny ekran bez dobrej odpowiedzi. Zespół gra i nie staje.
+   Pryma / „Twoja kolej”: jedyny ekran, na którym nie ma złej odpowiedzi. Zespół gra i nie staje.
      pytania   dwa takty Prymy, dwa takty gracza
-     forma     solo przez całą formę, na gryfie świecą nuty bieżącego akordu
+     wstawka   riff gra zespół, a ostatni takt albo dwa z czwórki są wolne
+     forma     solo przez całą formę, na gryfie świecą nuty bieżącego akordu; z `petla` kręci się do „Stop”
      echo      dokładnie to, co było słychać; tylko tu Pryma wie, co jest dobrze
    Po graniu jedno albo dwa zdania o tym, co było słychać, i to samo jeszcze raz z zespołem.
    ========================================================================== */
@@ -25924,8 +25631,9 @@ body {
     const gitara = ui.l === 'gitara',
       tryb = So.tryb(e),
       C = So.akordy(e),
-      R = tryb === 'forma' ? C.length : So.RUNDA, // takty jednej rundy
+      [R, OD] = So.uklad(e), // takty jednej rundy i ile z nich, od początku, nie należy do gracza
       ILE = So.rundy(e),
+      riff = So.riff(e),
       pula = So.pola(e, ui.l),
       pyt = (e.pyt || []).map(x => So.pytanie(x, ui.l, ui.wlasne)),
       d = () => 60 / e.bpm / 4,
@@ -25962,7 +25670,14 @@ body {
     /* pełne kropki to nuty bieżącego akordu; w echu wszystkie są puste, bo tam prowadzi ucho */
     function maluj(c) {
       const W = c && tryb !== 'echo' ? So.skladniki(c) : [],
-        L = pula.map(q => ({ s: q.s, f: q.f, midi: q.midi, t: pisz(q.midi), tryb: W.includes(P.T.mod(q.midi, 12)) ? 'pelna' : 'obrys' }));
+        /* w pętli obok gamy widać też te nuty akordu, których w niej nie ma: blues mieszka na obu */
+        obce =
+          c && e.petla
+            ? So.pola(Object.assign({}, e, { pula: So.nazwy(c) }), ui.l).filter(q => !pula.some(p => p.midi === q.midi && p.s === q.s))
+            : [],
+        L = pula
+          .concat(obce)
+          .map(q => ({ s: q.s, f: q.f, midi: q.midi, t: pisz(q.midi), tryb: W.includes(P.T.mod(q.midi, 12)) ? 'pelna' : 'obrys' }));
       gitara ? okno.kropki(L) : klaw.opisz(L);
     }
     /* fraza z echa z numerami kolejnych nut */
@@ -25986,21 +25701,26 @@ body {
       rada.innerHTML = P.N.rich(b);
     };
     const zadanie = r => ((e.rady || []).length ? e.rady[r % e.rady.length] : '');
+    /* plan: forma podzielona po równo na nazwane zdania, każde ze swoim zadaniem */
+    const PLAN = e.plan || [],
+      ZDANIE = PLAN.length ? R / PLAN.length : 0;
     function kropki(ile = ILE) {
-      licz.hidden = ILE < 2;
+      licz.hidden = ILE < 2 || !!e.petla;
+      if (licz.hidden) return;
       licz.setAttribute('aria-label', `${tryb === 'echo' ? 'Fraza' : 'Runda'} ${Math.min(ile + 1, ILE)} z ${ILE}`);
       clear(licz).append(
         ...Array.from({ length: ILE }, (_, i) => h('i', { class: i < ile ? 'byl' : i === ile && stan === 'gra' ? 'jest' : '' })),
       );
     }
     function rysTasma(r = 0) {
-      const pary = tryb !== 'forma';
+      const kto = i => (i ? 'Ty' : tryb === 'wstawka' ? 'Riff' : 'Pryma'),
+        od = i => (ZDANIE ? !(i % ZDANIE) : OD && (!i || i === OD)); // tu zmienia się ten, kto gra, albo zaczyna nowe zdanie
       clear(tasma).append(
         ...Array.from({ length: R }, (_, i) =>
           h(
             'li',
-            { class: (pary ? (i < 2 ? 'pryma' : 'ty') : 'ty') + (pary && i % 2 === 0 ? ' od' : '') },
-            pary && i % 2 === 0 ? h('small', null, i ? 'Ty' : 'Pryma') : null,
+            { class: (i < OD ? 'pryma' : 'ty') + (od(i) ? ' od' : '') },
+            od(i) ? h('small', null, ZDANIE ? PLAN[i / ZDANIE][0] : kto(i)) : null,
             h('b', null, P.Chord.name(akord(r * R + i))),
             h(
               'span',
@@ -26017,8 +25737,7 @@ body {
         li.classList.toggle('byl', i < takt);
         [...li.lastChild.children].forEach((x, j) => (x.className = i < takt || (i === takt && j <= miara) ? 'jest' : ''));
       });
-      const ty = takt >= 0 && (tryb === 'forma' || takt > 1);
-      miejsce.classList.toggle('ty', ty);
+      miejsce.classList.toggle('ty', takt >= OD);
     }
     /* co widać na początku taktu */
     function naTakt(r, takt) {
@@ -26031,9 +25750,10 @@ body {
       if (tryb !== 'echo') maluj(akord(r * R + takt));
       else if (!takt) q.drugi ? numery(q.ev) : maluj(null);
       if (stan === 'sluch') return;
-      if (tryb === 'forma') return takt ? null : powiedz('Graj', zadanie(r), 'ty');
-      if (takt === 0) powiedz('Słuchaj', tryb === 'echo' ? q.tekst || '' : zadanie(r));
-      if (takt === 2)
+      if (ZDANIE) return takt % ZDANIE ? null : powiedz(...PLAN[takt / ZDANIE], 'ty');
+      if (!OD) return takt ? null : powiedz('Graj', zadanie(r), 'ty');
+      if (takt === 0) powiedz(tryb === 'wstawka' ? 'Riff' : 'Słuchaj', tryb === 'echo' ? q.tekst || '' : zadanie(r));
+      if (takt === OD)
         powiedz(
           'Twoja kolej',
           q.wynik ? 'Tak.' : tryb === 'echo' ? (q.drugi ? 'Jeszcze raz, po numerach.' : 'Powtórz.') : zadanie(r),
@@ -26043,7 +25763,7 @@ body {
 
     /* ---- jedna runda ---- */
     function nowaRunda(r) {
-      if (tryb === 'forma') return {};
+      if (tryb === 'forma' || tryb === 'wstawka') return {};
       if (tryb === 'pytanie') return { ev: pyt[r % pyt.length] };
       const p = K[r - 1];
       if (p && !p.wynik && !p.drugi)
@@ -26092,23 +25812,23 @@ body {
     const ostatnia = r => (tryb === 'echo' ? zrobione >= ILE : r === ILE - 1);
 
     /* ---- dźwięk ---- */
-    function zagrajEv({ ev, drugi }, poz, t, u) {
+    function zagrajEv({ ev, drugi }, poz, t, u, takt) {
       const widac = tryb !== 'echo' || drugi || stan === 'sluch'; // echo za pierwszym razem tylko słychać
       ev.forEach((x, j) => {
         if (x.t < poz - 0.001 || x.t >= poz + 0.999) return;
-        const at = t + (x.t - poz) * u;
+        const at = t + B.odKroku(takt, poz % 16, x.t - poz) * u;
         if (gitara) P.Phrase.strike(x, ev[j - 1], at, u, { riff: ev.riff });
         else A.keys(x.midi, at, x.d * u * 0.95, KLAWISZ);
         if (widac) A.at(at, () => [x].concat(x.also || []).forEach(n => blysk(n, x.d * u)));
       });
     }
     /* nuty gracza z zapisu: trwają do następnej, a te uderzone razem trwają tyle samo */
-    function zagrajZapis(krok, t, u) {
+    function zagrajZapis(krok, t, u, takt) {
       Z.forEach((z, i) => {
         if (Math.floor(Math.max(0, z.t)) !== krok) return;
         const nx = Z.slice(i + 1).find(x => x.t > z.t + RAZEM),
           dl = Math.min(DLUGO, nx ? nx.t - z.t : DLUGO) * u,
-          at = t + (Math.max(0, z.t) - krok) * u;
+          at = t + (Math.max(0, z.t) - krok - B.kulawy(takt, krok % 16)) * u;
         if (gitara) A.guitar(z.midi, at, dl, { s: z.s || 3, tone: A.tone === 'clean' ? 'clean' : 'lead', solo: true });
         else A.keys(z.midi, at, dl, KLAWISZ);
         A.at(at, () => blysk(z, dl));
@@ -26130,8 +25850,10 @@ body {
       const robiMiejsce = tryb === 'echo' || (tryb === 'pytanie' && !gitara),
         bars = Array.from({ length: R }, (_, i) => ({
           chord: akord(i),
+          /* we wstawce gitara milknie razem z riffem, zostają bas i bębny */
+          ev: riff && (!OD || i < OD) ? riff[i % riff.length] : null,
           drums: e.drums || 'rock',
-          gtr: robiMiejsce && i < 2 ? 'none' : e.gtr || 'ring',
+          gtr: (robiMiejsce && i < OD) || (tryb === 'wstawka' && i >= OD) ? 'none' : e.gtr || 'ring',
           keys: e.keys || null,
           crash: !i,
           fill: false,
@@ -26147,8 +25869,8 @@ body {
             poz = abs - r * R * 16;
           if (!abs) t0 = t;
           if (!poz) runda(r);
-          if (K[r].ev) zagrajEv(K[r], poz, t, u);
-          if (krok) krok(abs, t, u);
+          if (K[r].ev) zagrajEv(K[r], poz, t, u, bars[i]);
+          if (krok) krok(abs, t, u, bars[i]);
           if (poz === R * 16 - 1 && koniec(r)) B.skoncz(abs >> 4, P.Graj.naKoniec(bars));
         },
         onStep(k, i, abs) {
@@ -26182,7 +25904,8 @@ body {
       rysTasma();
       kropki(0);
       maluj(akord(0));
-      powiedz(tryb === 'forma' ? 'Graj' : 'Słuchaj', tryb === 'echo' ? '' : zadanie(0), tryb === 'forma' ? 'ty' : '');
+      if (ZDANIE) powiedz(...PLAN[0], 'ty');
+      else powiedz(OD ? (tryb === 'wstawka' ? 'Riff' : 'Słuchaj') : 'Graj', tryb === 'echo' ? '' : zadanie(0), OD ? '' : 'ty');
       zespol({
         runda: r => (K[r] = nowaRunda(r)),
         koniec(r) {
@@ -26191,15 +25914,23 @@ body {
         },
         po: podsumuj,
       });
-      ui.akcje(['Pomiń', () => ui.dalej(), 'ghost'], ['Stop', stop, 'xl']);
+      ui.akcje(e.petla ? null : ['Pomiń', () => ui.dalej(), 'ghost'], ['Stop', stop, 'xl']);
     }
     /* przerwane w połowie też da się posłuchać */
     function stop() {
       if (tryb === 'echo' ? zrobione : Z.length > 2) return podsumuj();
       cisza();
-      start();
+      e.petla ? ui.dalej() : start();
+    }
+    /* z pętli zostaje sam koniec, koło szesnastu taktów: tyle da się posłuchać i coś o tym powiedzieć */
+    function koncowka() {
+      const zostaje = Math.max(1, Math.round(16 / R)),
+        od = Math.max(0, K.length - zostaje);
+      K = K.slice(od);
+      Z = Z.map(z => Object.assign({}, z, { t: z.t - od * R * 16 })).filter(z => z.t >= 0);
     }
     function podsumuj() {
+      if (e.petla) koncowka();
       cisza();
       stan = 'koniec';
       const rund = K.length;
@@ -26210,7 +25941,8 @@ body {
       } else {
         const T = So.opis(Z, {
           akord: t => So.skladniki(akord(Math.max(0, Math.floor(t / 16)))),
-          tury: tryb === 'forma' ? null : Array.from({ length: rund }, (_, r) => [(r * R + 2) * 16, (r * R + 4) * 16]),
+          tury: OD ? Array.from({ length: rund }, (_, r) => [(r * R + OD) * 16, (r + 1) * R * 16]) : null,
+          wstawka: tryb === 'wstawka',
         });
         powiedz('', T.length ? T.join(' ') : malo(), 'po');
         kropki(ILE);
@@ -26230,7 +25962,7 @@ body {
       ui.akcje(
         Z.length ? ['Posłuchaj', posluchaj, 'gl'] : null,
         ['Jeszcze raz', graj],
-        [ui.ostatni() ? 'Gotowe' : 'Dalej', () => ui.dalej(), 'primary xl'],
+        [ui.potem || (ui.ostatni() ? 'Gotowe' : 'Dalej'), () => ui.dalej(), 'primary xl'],
       );
     }
     /* to samo jeszcze raz: pytania Prymy, zagrane nuty i zespół */
@@ -26256,6 +25988,8 @@ body {
       blysk(gitara ? p : q);
       if (stan !== 'gra' || t0 == null) return;
       const z = { t: (P.Lag.time(ev || { src: 'piano' }) - t0) / d(), midi: q.midi, s: p && p.s, f: p && p.f };
+      /* kto gra riff razem z zespołem, tego Pryma jeszcze nie słucha */
+      if (tryb === 'wstawka' && z.t - Math.floor(z.t / 16 / R) * R * 16 < OD * 16 - 1) return;
       Z.push(z);
       if (tryb !== 'echo') return;
       /* odpowiedź może zacząć się zaraz po ostatniej nucie Prymy */
@@ -26282,7 +26016,8 @@ body {
 
     const OPIS = {
       echo: 'Dwa takty słuchasz, w dwóch następnych grasz to samo. Kropki pokazują, z jakich nut to jest.',
-      pytanie: 'Dwa takty Prymy, dwa Twoje. Zespół nie staje, a dobrej odpowiedzi nie ma.',
+      pytanie: 'Dwa takty Prymy, dwa Twoje. Zespół nie staje, a złej odpowiedzi nie ma.',
+      wstawka: `${OD === 3 ? 'Trzy takty riffu, a czwarty jest Twój' : 'Dwa takty riffu i dwa Twoje'}. Riff gra zespół: graj go razem z nim albo czekaj na swoje miejsce.`,
       forma: `Cała forma jest Twoja: ${plural(R, 'takt', 'takty', 'taktów')}${ILE > 1 ? ', ' + plural(ILE, 'raz', 'razy', 'razy') : ''}. Pełne kropki to nuty akordu, który właśnie gra.`,
     };
     function start() {
@@ -26300,7 +26035,9 @@ body {
       dispose: cisza,
       graj,
       zagrane,
+      e,
       tryb,
+      OD,
       get stan() {
         return stan;
       },
@@ -26324,541 +26061,141 @@ body {
 </script>
 <script data-module="57-jam.js">
 /* ============================================================================
-   Pryma / Jam: grasz z zespołem nad progresją. Obręcze pokazują tercję i septymę
-   następnego akordu, a po czterech rundach słychać w liczbach, czy trafiasz zmiany.
+   Pryma / Jam: wybierasz podkład, tonację i tempo, naciskasz GRAJ i grasz, ile chcesz.
+   Samo granie to ekran „Twoja kolej” w pętli, więc wygląda i działa tak jak na stacjach.
+     #jam            gitara
+     #jam/pianino    klawisze
+   P.JM trzyma ostatni wybór; paczka z jamem wpisuje tu swój podkład i otwiera ten ekran.
    ========================================================================== */
 (function (P) {
   'use strict';
-  const { h, clear, segmented } = P.U,
+  const { h, clear, rich } = P.U,
     T = P.T,
     N = P.N,
-    S = P.Store,
-    X = P.VH,
-    V = P.Views,
     B = P.Band;
-  const JM = (P.JM = {
-    prog: 'dorycki',
-    pc: 9,
-    bpm: null,
-    role: 'solo',
-    who: 'me',
-    sol: '',
-    pos: null,
-    parts: { gtr: true, bass: true, drums: true, keys: true },
-  });
-  const select = X.select;
+  const JM = (P.JM = { prog: 'trojca', pc: 9, bpm: null });
 
   /* wybór prymy: miniaturowa oktawa klawiatury */
-  function RootPicker({ pc, onPick, mode }) {
-    const el = h('div', { class: 'rootpick', role: 'group', 'aria-label': 'Pryma' });
-    let cur = pc,
-      md = mode || 'aeolian';
-    function draw() {
-      clear(el);
-      const whites = [0, 2, 4, 5, 7, 9, 11],
-        w = 100 / 7;
-      const b = (p, style, cls) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: cls,
-            style,
-            'aria-pressed': String(p === cur),
-            onclick: () => {
-              cur = p;
-              draw();
-              onPick(p);
-            },
-          },
-          h('span', null, N.name(T.bestRoot(p, md))),
-        );
-      whites.forEach((p, i) => el.appendChild(b(p, `left:${i * w}%;width:${w}%`, 'w')));
-      [
+  function klawiatura(pc, tryb, wybierz) {
+    const BIALE = [0, 2, 4, 5, 7, 9, 11],
+      /* czarny klawisz i biały, przed którym stoi */
+      CZARNE = [
         [1, 1],
         [3, 2],
         [6, 4],
         [8, 5],
         [10, 6],
-      ].forEach(([p, i]) => el.appendChild(b(p, `left:${i * w - w * 0.33}%;width:${w * 0.66}%`, 'b')));
-    }
-    draw();
-    return {
-      el,
-      set(p, m) {
-        cur = p;
-        if (m) md = m;
-        draw();
-      },
-      redraw: draw,
-    };
-  }
-
-  /* ------------------------------------------------------------------ JAM */
-  V.jam = root => {
-    const w = X.workspace(root, 'jamw'),
-      { trio } = w;
-    root.insertBefore(P.wroc(), root.firstChild);
-    let on = false,
-      cur = -1,
-      notes = [],
-      bars0 = [],
-      turn = 'me',
-      lastMidi = 64;
-    const now = h('div', { class: 'jm-now' }),
-      next = h('div', { class: 'jm-next' }),
-      aim = h('p', { class: 'jm-aim' }),
-      rep = h('div', { class: 'jm-rep', 'aria-live': 'polite' }),
-      strip = h('div', { class: 'jm-strip' }),
-      desc = h('p', { class: 'mut' });
-    const prog = () => B.prog(JM.prog),
-      key = () => T.bestRoot(JM.pc, prog().mode),
-      md = () => P.Mode.of(prog().mode),
-      bpmv = () => JM.bpm || prog().bpm,
-      bars = () => B.barsOf(prog(), key(), {});
-    const play = h('button', { type: 'button', class: 'btn primary xl', onclick: () => (on ? stop() : start()) }, 'Zagraj z zespołem');
-    const bpmOut = h('output'),
-      bpm = h('input', {
-        type: 'range',
-        min: 50,
-        max: 180,
-        step: 2,
-        'aria-label': 'Tempo',
-        oninput: e => {
-          JM.bpm = +e.target.value;
-          bpmOut.textContent = JM.bpm + ' BPM';
-          P.Audio.Transport.setBpm(JM.bpm);
-        },
-      });
-    const picker = RootPicker({
-      pc: JM.pc,
-      mode: prog().mode,
-      onPick: pc => {
-        JM.pc = pc;
-        reset();
-      },
-    });
-    const progs = h(
-      'div',
-      { class: 'chips' },
-      B.PROG.map(p =>
+      ],
+      w = 100 / 7,
+      k = (p, style, cls) =>
         h(
           'button',
-          {
-            type: 'button',
-            class: 'chip',
-            'data-id': p.id,
-            onclick: () => {
-              JM.prog = p.id;
-              JM.bpm = null;
-              reset();
-            },
-          },
-          p.t,
-        ),
-      ),
-    );
-    const posSeg = segmented(
-      [
-        ['all', 'Cały gryf'],
-        ['one', 'Jedna pozycja'],
-      ],
-      JM.pos ? 'one' : 'all',
-      v => {
-        JM.pos = v === 'one';
-        paint(Math.max(0, cur));
-      },
-      'Ile gryfu',
-    );
-    const role = segmented(
-        [
-          ['solo', 'Gram solo'],
-          ['comp', 'Gram akordy'],
-        ],
-        JM.role,
-        v => {
-          JM.role = v;
-          reset();
-        },
-        'Moja rola',
-      ),
-      who = segmented(
-        [
-          ['me', 'Tylko ja'],
-          ['trade', 'Na zmianę'],
-          ['demo', 'Posłuchaj solisty'],
-        ],
-        JM.who,
-        v => {
-          JM.who = v;
-          solist.hidden = v === 'me';
-          if (on) {
-            stop();
-            start();
-          }
-        },
-        'Kto gra solo',
-      );
-    /* solista: frazy i ręka jednego z opisanych gitarzystów, ta sama progresja */
-    const hero = () => (JM.sol && P.gitarzysta(JM.sol)) || null,
-      solist = h('div', { class: 'jm-sol', hidden: JM.who === 'me' });
-    function drawSolist() {
-      clear(solist).append(
-        select('Solista gra jak', [['', 'Solista Prymy']].concat(P.GITARZYSCI.map(g => [g.id, 'Gra jak ' + g.t])), JM.sol, v => {
-          JM.sol = v;
-          const g = hero(),
-            ok = p => g.frazy.some(f => !f.m || f.m.includes(p.mode));
-          /* gdy żadna jego fraza nie pasuje do tej skali, bierzemy progresję, w której jest u siebie */
-          if (g && !ok(prog())) {
-            const p = B.PROG.find(ok);
-            if (p) {
-              JM.prog = p.id;
-              JM.bpm = null;
-              return reset();
-            }
-          }
-          drawSolist();
-        }),
-      );
-    }
-    const partB = Object.entries({ drums: 'Bębny', bass: 'Bas', gtr: 'Gitara', keys: 'Klawisze' }).map(([k, t]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chip',
-          'aria-pressed': String(JM.parts[k]),
-          onclick: e => {
-            JM.parts[k] = !JM.parts[k];
-            e.currentTarget.setAttribute('aria-pressed', String(JM.parts[k]));
-            if (on) {
-              stop();
-              start();
-            }
-          },
-        },
-        t,
-      ),
-    );
-    const win = () => {
-      const f = T.mod(JM.pc - 4, 12) || 12;
-      return JM.pos ? [f, f + (md().deg.length < 7 ? 3 : 4)] : null;
-    };
-    const tones = c => P.Chord.QUAL[c.q].map(d => T.lofToPc(c.root + T.degLof(d))),
-      guide = c => {
-        const q = P.Chord.QUAL[c.q];
-        return [q[1], q[3]].filter(Boolean).map(d => T.lofToPc(c.root + T.degLof(d)));
-      };
-    function paint(i) {
-      const L = bars0,
-        c = L[i].chord;
-      P.Chord.show(trio, key(), md(), c, true);
-      trio.update({
-        window: win(),
-        labels: null,
-        staff: P.Chord.staffOf(
-          uniq(L).map(b => b.chord),
-          key(),
-          md(),
-          uniq(L).findIndex(b => same(b.chord, c)),
-          true,
-        ),
-        fingers: null,
-      });
-      const n = L[(i + 1) % L.length].chord;
-      clear(now).append(h('small', null, 'Teraz'), h('b', null, P.Chord.name(c)));
-      clear(next).append(h('small', null, same(n, c) ? 'Dalej to samo' : 'Zaraz'), h('b', null, P.Chord.name(n)));
-      strip.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', on && k === i));
-      if (JM.role === 'comp') {
-        const v = P.Chord.voicing(c);
-        trio.kb.clearMarks();
-        v.up.concat(v.bass).forEach(x => trio.kb.mark(x.midi, 'aim'));
-      }
-    }
-    const same = (a, b) => a.root === b.root && a.q === b.q,
-      uniq = L => L.filter((b, i) => L.findIndex(x => same(x.chord, b.chord)) === i);
-    /* cele na zmianę: tercja i septyma następnego akordu, najbliżej ostatniego dźwięku */
-    function targets(i) {
-      trio.fb.clearMarks();
-      if (JM.role === 'comp') return;
-      trio.kb.clearMarks();
-      const c = bars0[i].chord,
-        n = bars0[(i + 1) % bars0.length].chord;
-      if (same(c, n)) return;
-      const g = guide(n),
-        wn = win() || [0, 15],
-        P0 = [];
-      for (let s = 1; s <= 4; s++)
-        for (let f = wn[0]; f <= wn[1]; f++) if (g.includes(T.fretMidi(s, f) % 12)) P0.push({ s, f, m: T.fretMidi(s, f) });
-      P0.sort((a, b) => Math.abs(a.m - lastMidi) - Math.abs(b.m - lastMidi));
-      [...new Map(P0.map(p => [p.m, p])).values()].slice(0, 2).forEach(p => {
-        trio.fb.mark(p.s, p.f, 'aim');
-        trio.kb.mark(p.m, 'aim');
-      });
-    }
-    function reset() {
-      stop();
-      const p = prog();
-      bars0 = bars();
-      cur = 0;
-      picker.set(JM.pc, p.mode);
-      progs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === JM.prog)));
-      bpm.value = bpmv();
-      bpmOut.textContent = bpmv() + ' BPM';
-      desc.textContent = p.d;
-      aim.innerHTML =
-        JM.role === 'solo'
-          ? N.rich(p.aim)
-          : 'Zaznaczone klawisze to najbliższy układ akordu. Lewa ręka: bas, prawa: reszta. Trzymaj cały takt i patrz, jak mało rusza się dłoń.';
-      clear(strip).append(...bars0.map(b => h('span', null, P.Chord.name(b.chord))));
-      clear(rep);
-      who.hidden = JM.role === 'comp';
-      solist.hidden = JM.role === 'comp' || JM.who === 'me';
-      drawSolist();
-      paint(0);
-    }
-    /* solista: fraza, która mieści się w skali i ląduje w bieżącym akordzie */
-    let prev = null;
-    function phrase(i, last) {
-      const c = bars0[i].chord,
-        tn = tones(c),
-        mode = prog().mode,
-        g = hero(),
-        all = g && g.frazy.length ? g.frazy : P.Phrase.LICKS,
-        fit = all.filter(l => !l.m || l.m.includes(mode)),
-        free = (fit.length ? fit : all).filter(l => l !== prev),
-        ends = free.filter(l => last || l.k !== 'finał'),
-        L = ends.length ? ends : free.length ? free : all,
-        good = L.filter(l => tn.includes(T.mod(T.lofToPc(key()) + T.degSemi(l.land), 12))),
-        l = P.U.pick(good.length ? good : L);
-      prev = l;
-      let mv = T.mod(JM.pc - 9, 12);
-      if (mv > 7) mv -= 12;
-      if (P.Phrase.parse(l.x, mv).some(e => e.f < 0)) mv += 12;
-      if (P.Phrase.parse(l.x, mv).some(e => e.f > 22)) mv -= 12;
-      return { ev: P.Phrase.parse(l.x, mv), ev2: l.x2 ? P.Phrase.parse(l.x2, mv) : null, reka: g && g.reka };
-    }
-    function start() {
-      P.Audio.ensure();
-      on = true;
-      notes = [];
-      play.textContent = 'Stop';
-      w.el.classList.add('on');
-      clear(rep);
-      const parts = Object.assign({}, JM.parts);
-      if (JM.role === 'comp') {
-        parts.keys = false;
-        parts.gtr = JM.parts.gtr && prog().gtr !== 'arp';
-      }
-      B.play({
-        bars: bars0,
-        bpm: bpmv(),
-        parts,
-        lead: true,
-        onCount: n => {
-          clear(next).append(h('small', null, 'Wchodzisz za'), h('b', null, String(n)));
-        },
-        onSched(k, i, t, d, abs) {
-          if (JM.role !== 'solo' || JM.who === 'me' || k) return;
-          const bar = abs / 16;
-          if (JM.who === 'trade' && Math.floor(bar / 2) % 2) return;
-          const f = phrase(i, i === bars0.length - 1);
-          if (f.ev2) P.Phrase.schedule(f.ev2, t, bpmv(), { hand: f.reka, bank: 20, tone: P.Audio.tone === 'clean' ? null : 'right' });
-          P.Phrase.schedule(f.ev, t, bpmv(), {
-            hand: f.reka,
-            bank: 10,
-            tone: f.ev2 && P.Audio.tone !== 'clean' ? 'left' : null,
-            on: e => {
-              trio.light(Math.round(e.midi + (e.bend || 0)), { s: e.s, f: e.f, quiet: true, ms: 200 });
-              lastMidi = e.midi;
-            },
-          });
-        },
-        onBar(i, b, abs) {
-          cur = i;
-          const bar = abs / 16;
-          bars.t = P.Audio.now();
-          turn =
-            JM.role === 'comp' ? 'me' : JM.who === 'trade' ? (Math.floor(bar / 2) % 2 ? 'me' : 'app') : JM.who === 'demo' ? 'app' : 'me';
-          paint(i);
-          trio.fb.clearMarks();
-          if (JM.role === 'solo') trio.kb.clearMarks();
-          marks.push({ at: P.Audio.now(), i, bar, turn });
-          w.panel.dataset.turn = JM.role === 'solo' && JM.who === 'trade' ? turn : '';
-          if (JM.role === 'solo' && JM.who === 'trade') turnEl.textContent = turn === 'me' ? 'Twoja kolej' : 'Słuchaj';
-          if (bar && bar % 16 === 0) report();
-        },
-        onStep(k, i) {
-          if (k === 8 && turn === 'me') targets(i);
-        },
-      });
-    }
-    let marks = [];
-    const turnEl = h('p', { class: 'jm-turn' });
-    function stop() {
-      if (on) {
-        on = false;
-        B.stop();
-        report(true);
-      }
-      play.textContent = 'Zagraj z zespołem';
-      w.el.classList.remove('on');
-      trio.fb.clearMarks();
-      marks = [];
-      turnEl.textContent = '';
-      w.panel.dataset.turn = '';
-    }
-    trio.onInput = e => {
-      lastMidi = e.midi;
-      if (on) notes.push({ at: P.Lag.time(e), m: e.midi });
-    };
-    /* informacja zwrotna: tylko to, co da się zmierzyć */
-    function measure() {
-      const len = (60 / bpmv()) * 4;
-      let ch = 0,
-        hit = 0;
-      const best = { t: 0 };
-      marks.forEach((b, k) => {
-        const p = marks[k - 1];
-        if (b.turn !== 'me' || !p || same(bars0[p.i].chord, bars0[b.i].chord)) return;
-        const f = notes.find(n => n.at > b.at - 0.13 && n.at < b.at + len * 0.5);
-        if (!f) return;
-        ch++;
-        if (tones(bars0[b.i].chord).includes(f.m % 12)) hit++;
-      });
-      for (let i = 1; i < notes.length; i++) best.t = Math.max(best.t, notes[i].at - notes[i - 1].at);
-      const mine = marks.filter(b => b.turn === 'me').length || 1;
-      return { ch, hit, n: notes.length, per: notes.length / mine, rest: best.t, bars: mine };
-    }
-    function compMeasure() {
-      let ok = 0,
-        all = 0;
-      const len = (60 / bpmv()) * 4;
-      marks.forEach(b => {
-        if (marks[marks.length - 1] === b) return;
-        all++;
-        const got = new Set(notes.filter(n => n.at > b.at - 0.15 && n.at < b.at + len * 0.6).map(n => n.m % 12));
-        if (tones(bars0[b.i].chord).every(p => got.has(p))) ok++;
-      });
-      return { ok, all };
-    }
-    function report(end) {
-      if (!notes.length || marks.length < 3) return;
-      clear(rep);
-      if (JM.role === 'comp') {
-        const c = compMeasure();
-        rep.appendChild(
-          h(
-            'p',
-            null,
-            h('b', null, `Akord na czas: ${c.ok} z ${c.all}.`),
-            c.ok >= c.all * 0.8 ? ' Trzymasz zespół. Podkręć tempo o 10.' : ' Zwolnij i patrz na następny akord, nie na obecny.',
-          ),
+          { type: 'button', class: cls, style, 'aria-pressed': String(p === pc), onclick: () => wybierz(p) },
+          h('span', null, N.name(T.bestRoot(p, tryb))),
         );
-        if (c.all >= 8) {
-          S.data.tests.comp = Math.max(S.data.tests.comp || 0, c.ok / c.all);
-          S.touch();
-        }
-        return;
-      }
-      const q = measure(),
-        pct = q.ch ? q.hit / q.ch : 0;
-      rep.append(
-        h(
-          'p',
-          null,
-          h('b', null, q.ch ? `Zmiana akordu: trafiłeś ${q.hit} z ${q.ch}.` : 'Na zmianach akordu akurat milczałeś.'),
-          q.ch
-            ? pct >= 0.75
-              ? ' Słychać, że wiesz, co gra zespół.'
-              : pct >= 0.5
-                ? ' Połowa drogi. Celuj w obręcze, które pojawiają się przed zmianą.'
-                : ' Na razie grasz obok. Zagraj na zmianie jeden długi dźwięk z obręczy i nic więcej.'
-            : ' Spróbuj wejść dokładnie na nowy akord.',
-        ),
-        h(
-          'p',
-          null,
-          q.per > 11
-            ? `Średnio ${Math.round(q.per)} dźwięków na takt: gęsto. Zostaw co drugi takt prawie pusty.`
-            : q.rest > 1.4
-              ? `Najdłuższa pauza: ${q.rest.toFixed(1).replace('.', ',')} s. Dobrze, solówka oddycha.`
-              : q.per < 3
-                ? 'Mało dźwięków i każdy coś znaczy. Teraz dodaj jedno pytanie i jedną odpowiedź.'
-                : 'Grasz bez oddechu. Zrób choć jedną pauzę na dwie miary.',
-        ),
-      );
-      if (q.ch >= 6) {
-        S.data.tests.jam = Math.max(S.data.tests.jam || 0, pct);
-        S.touch();
-      }
-      void end;
+    return h(
+      'div',
+      { class: 'rootpick', role: 'group', 'aria-label': 'Tonacja' },
+      BIALE.map((p, i) => k(p, `left:${i * w}%;width:${w}%`, 'w')),
+      CZARNE.map(([p, i]) => k(p, `left:${i * w - w * 0.33}%;width:${w * 0.66}%`, 'b')),
+    );
+  }
+
+  P.Ekrany.jam = (box, e, ui) => {
+    let solo = null; // ekran „Twoja kolej”, gdy gra
+    const prog = () => B.prog(JM.prog) || B.PROG[0],
+      tempo = () => JM.bpm || prog().bpm;
+    function cisza() {
+      if (solo) solo.dispose();
+      solo = null;
+      ui.sprzet = null;
+      P.Input.handler = null;
     }
-    w.panel.append(
-      h(
-        'div',
-        { class: 'p-body jm' },
+    function wybor() {
+      cisza();
+      const p = prog(),
+        ile = h('output', null, tempo() + ' BPM'),
+        akordy = q => {
+          const L = q.chords.map(([d, k]) => P.Chord.name(P.Chord.chord(T.bestRoot(JM.pc, q.mode) + T.degLof(d), k)));
+          return L.join(' ');
+        };
+      box.className = 'st-box e-jam';
+      clear(box).append(
+        h('h1', null, 'Jam'),
         h(
           'div',
-          { class: 'jm-l' },
-          progs,
-          desc,
-          h('div', { class: 'jm-key' }, picker.el, h('label', { class: 'bpm' }, bpm, bpmOut)),
-          h('div', { class: 'row' }, role, who, solist),
+          { class: 'jm-p', role: 'group', 'aria-label': 'Podkład' },
+          B.PROG.map(q =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'jm-k',
+                'data-id': q.id,
+                'aria-pressed': String(q === p),
+                onclick() {
+                  Object.assign(JM, { prog: q.id, bpm: null });
+                  wybor();
+                },
+              },
+              h('b', null, q.t),
+              h('small', null, akordy(q)),
+            ),
+          ),
         ),
-        h('div', { class: 'jm-r' }, h('div', { class: 'jm-big' }, now, next), turnEl, aim, play, rep),
-      ),
-    );
-    w.wide.append(h('div', { class: 'jm-under' }, strip, h('div', { class: 'row' }, h('span', { class: 'small' }, 'Zespół'), partB)));
-    trio.mirrors.querySelector('.m-bar').insertBefore(h('div', { class: 'posbox' }, posSeg), trio.mirrors.querySelector('.m-bar .seg'));
-    reset();
-    const kd = e => {
-      if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) {
-        on ? stop() : start();
-        e.preventDefault();
-      }
-    };
-    document.addEventListener('keydown', kd);
+        h('div', { class: 'jm-o' }, p.d ? rich('p', null, p.d) : null, p.aim ? rich('p', 'jm-aim', p.aim) : null),
+        h(
+          'div',
+          { class: 'jm-u' },
+          klawiatura(JM.pc, p.mode, pc => {
+            JM.pc = pc;
+            wybor();
+          }),
+          h(
+            'label',
+            { class: 'jm-t' },
+            h('span', null, 'Tempo'),
+            h('input', {
+              type: 'range',
+              min: 50,
+              max: 180,
+              step: 2,
+              value: tempo(),
+              oninput(x) {
+                JM.bpm = +x.target.value;
+                ile.textContent = JM.bpm + ' BPM';
+              },
+            }),
+            ile,
+          ),
+        ),
+      );
+      ui.status('Zespół gra w kółko, aż naciśniesz Stop.');
+      ui.akcje(['Graj', graj, 'primary xl']);
+    }
+    function graj() {
+      cisza();
+      const p = prog(),
+        q = P.Solo.jam(p, JM.pc, tempo(), ui.l);
+      P.Ton.ustaw(q.ton);
+      box.className = 'st-box e-solo';
+      clear(box);
+      const moje = Object.assign({}, ui, { potem: 'Zmień podkład', dalej: wybor, ostatni: () => false });
+      solo = P.Ekrany.solo(box, q.e, moje);
+      ui.sprzet = () => moje.sprzet && moje.sprzet();
+      solo.graj();
+    }
+    wybor();
     return {
-      dispose() {
-        stop();
-        document.removeEventListener('keydown', kd);
-        X.stopSound();
-        trio.dispose();
-      },
-      renotate() {
-        trio.refresh();
-        reset();
-      },
-      get debug() {
-        return {
-          w,
-          JM,
-          start,
-          stop,
-          get on() {
-            return on;
-          },
-          get bars() {
-            return bars0;
-          },
-          get cur() {
-            return cur;
-          },
-          measure,
-          compMeasure,
-          tones,
-          guide,
-          get marks() {
-            return marks;
-          },
-          get notes() {
-            return notes;
-          },
-        };
+      dispose: cisza,
+      graj,
+      get solo() {
+        return solo;
       },
     };
   };
+  P.Views.jam = (root, l) =>
+    P.odtwarzacz(root, l === 'pianino' ? l : 'gitara', { id: 'jam', t: 'Jam', poza: true, ekrany: [{ typ: 'jam' }] }, null, '#swobodne');
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -27984,8 +27321,9 @@ EKRAN „ucho”: {"typ":"ucho","pyt":"Smutno czy jasno?","wsk":"na co zwrócić
 EKRAN „buduj”: {"typ":"buduj","t":"tytuł","okno":[5,8] (gitara) albo "klaw":["e4","e5"] (pianino),"ile":3,"zad":[{"p":"polecenie do 160 znaków","tlo":["1m"],"cel":["A","C","E"],"razem":true,"po":"co z tego wynika"}, ...]}
  cel: nazwy nut po kolei; "A|C" to dowolna z nich, "4/6" to pole na gryfie, "a4" to klawisz. "razem":true znaczy dowolną kolejność. "tlo": akord zespołu, jeden albo po jednym na każdy cel, wtedy zespół idzie za graczem. "inne":{"G":"zdanie"} odpowiada na konkretną pomyłkę. "od":["A","D"] powtarza zadanie od kilku prym: w tekście {n:%}, a cel w stopniach ["1","b3","5"].
 EKRAN „solo”, czyli „Twoja kolej”: {"typ":"solo","t":"Twoja kolej","c":"1m b6 b7 1m","bpm":88,"drums":"rock","gtr":"ring","okno":[5,8] (gitara) albo "klaw":["a4","e5"] (pianino),"pula":["A","C","D","E","G"],"rady":["zadanie na rundę, do 90 znaków"]}
- Jedyny ekran bez dobrej odpowiedzi: zespół gra i nie staje, a pełne kropki pokazują nuty bieżącego akordu. "pula" to nazwy nut, 3 do 8. Bez niczego więcej to solo przez całą formę.
- "pyt":["fraza na dwa takty"]: dwa takty gra Pryma, dwa takty gracz; na gitarze id frazy albo zapis x z palcami, na pianinie nuty jak w R. "echo":true zamiast "pyt": powtórz dokładnie to, co było słychać, a frazy losują się z puli. Przy "pyt" i "echo" forma ma 1, 2 albo 4 takty. "rundy": ile razy.`;
+ Jedyny ekran, na którym nie ma złej odpowiedzi: zespół gra i nie staje, a pełne kropki pokazują nuty bieżącego akordu. "pula" to nazwy nut, 3 do 8. Bez niczego więcej to solo przez całą formę.
+ "pyt":["fraza na dwa takty"]: dwa takty gra Pryma, dwa takty gracz; na gitarze id frazy albo zapis x z palcami, na pianinie nuty jak w R. "echo":true zamiast "pyt": powtórz dokładnie to, co było słychać, a frazy losują się z puli. Przy "pyt" i "echo" forma ma 1, 2 albo 4 takty. "rundy": ile razy.
+ "wolne":1 z "gra":"id frazy" i "c":"1_5": zespół gra riff przez trzy takty, czwarty jest wolny. Samo "gra": riff pod całą formą. "plan":[["Zaczepka","zadanie"],["Odpowiedź","zadanie"]]: forma podzielona po równo na nazwane zdania (nazwa do 11 znaków), zamiast "rady".`;
   const KLAWISZE = `LINIA „pianino”, ekrany do grania (nuty w notacji międzynarodowej: polskie h to b, polskie b to bb; obie ręce po tyle samo taktów po 16 szesnastek):
  {"typ":"gram","t":"...","reka":"R" | "L" | "RL","R":"a4^1:4 b4^2:4 c5^3:8 | ...","L":"...","bpm":[60,84]} aplikacja czeka na każdą nutę
  to samo z "tryb":"puls","zespol":{"drums":"rock"}: równy puls z basem i perkusją; zespół może mieć akordy i instrumenty: {"drums":"rock","c":"1m b6 b7 1m","gtr":"chug","keys":"organ"}, "przyspiesz":1.4 rozpędza go do końca
@@ -28328,7 +27666,7 @@ Nuta to próg.struna.wartość (struna 1 = najcieńsza, 4 = ćwierćnuta, 8 = ó
     window.scrollTo(0, 0);
     main.className = 'v-' + V;
     /* w stacji nie ma paska: jest ekran, jedna akcja i krzyżyk */
-    top.hidden = V === 'stacja' || V === 'granie';
+    top.hidden = V === 'stacja' || V === 'granie' || V === 'jam';
     view = P.Views[V](main, ...rest);
     P.view = view;
     document.title = 'Pryma: ' + (TYTULY[V] || TYTULY.linie);
@@ -28391,13 +27729,6 @@ Nuta to próg.struna.wartość (struna 1 = najcieńsza, 4 = ćwierćnuta, 8 = ó
     gear = null;
     if (!dlg.open) clear(dlg);
   });
-  const toggle = (label, val, fn, note) =>
-    h(
-      'label',
-      { class: 'opt' },
-      h('input', { type: 'checkbox', checked: val, onchange: e => fn(e.target.checked) }),
-      h('span', null, label, note ? h('small', null, note) : null),
-    );
   /* zapas dźwięku i licznik przerw: gdy coś trzeszczy, od razu widać, czy to tablet nie nadąża */
   function dzwiek() {
     const Z = P.Audio.Zapas,
@@ -28475,7 +27806,7 @@ Nuta to próg.struna.wartość (struna 1 = najcieńsza, 4 = ćwierćnuta, 8 = ó
         h(
           'section',
           null,
-          h('h3', null, 'Gryf i podpisy'),
+          h('h3', null, 'Gryf'),
           h(
             'div',
             { class: 'opt-row' },
@@ -28493,12 +27824,6 @@ Nuta to próg.struna.wartość (struna 1 = najcieńsza, 4 = ćwierćnuta, 8 = ó
               },
               'Liczba progów',
             ),
-          ),
-          toggle(
-            'Linie między klawiszem a gryfem',
-            S.s.threads,
-            v => S.set('threads', v),
-            'Pokazują wszystkie miejsca, w których gra dany dźwięk.',
           ),
         ),
         h(
