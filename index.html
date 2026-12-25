@@ -2808,6 +2808,25 @@ body {
 .sheet .podpis.p2 {
   display: none;
 }
+/* linia pedału pod nutami i podpis przy nutach, które lewa ręka gra na górnej pięciolinii */
+.sheet .ped {
+  fill: none;
+  stroke: #6b6f76;
+  stroke-width: 2;
+}
+.sheet .ped.ok {
+  stroke: #1f8a4c;
+  stroke-width: 3;
+}
+.sheet .ped.zle {
+  stroke: #c8372d;
+  stroke-width: 3;
+}
+.sheet .reka {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #6b6f76;
+}
 .sheet .swieze {
   fill: rgba(23, 24, 26, 0.08);
 }
@@ -3693,7 +3712,7 @@ body {
 }
 
 </style>
-<meta name="pryma-site" content="35ab66b665d0">
+<meta name="pryma-site" content="a8f6e034f215">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1d1f21">
 <link rel="manifest" href="manifest.webmanifest">
@@ -6903,6 +6922,13 @@ body {
     spy: null,
     /* samo uderzenie w struny, bez wysokości: do zadań z rytmu */
     onBeat: null,
+    /* noga: kto teraz słucha pedału, a panel instrumentów znowu ma pierwszeństwo */
+    pedal: null,
+    pedalSpy: null,
+    noga(on) {
+      const f = P.Input.pedalSpy || P.Input.pedal;
+      if (f) f(on);
+    },
     emit(e) {
       if (P.Input.spy) P.Input.spy(e);
       else if (P.Input.handler) P.Input.handler(e);
@@ -7541,7 +7567,9 @@ body {
     return out;
   }
 
-  /* rysuje jedną grupę belkowaną (albo pojedynczą nutę czy pauzę). o: {g, st, sp, X(t), sig, state, enter(e), group(e), extra(e, x, grp), ink(n), dir} */
+  /* rysuje jedną grupę belkowaną (albo pojedynczą nutę czy pauzę). o: {g, st, sp, X(t), sig, state, enter(e), group(e), extra(e, x, grp), ink(n), dir,
+     takt: długość taktu, bo pauza na cały takt wygląda tak samo w każdym metrum}.
+     Do extra idzie też belka: wysokość belki nad tą nutą albo null. Wraca zasięg grupy: {gora, dol} albo null */
   function engraveRun(ev, o) {
     const { g, st, sp, X, sig, state } = o,
       mid = st.c.bottom + 4 - st.c.shift,
@@ -7551,9 +7579,10 @@ body {
         if (o.enter) o.enter(e);
         const x = X(e.t);
         if (e.rest) {
-          const nm = REST[e.d];
+          const caly = e.d === o.takt,
+            nm = caly ? 'rest1' : REST[e.d];
           g.appendChild(glyph(nm, x - gw(nm, sp) / 2, st.yBottom - (nm === 'rest1' ? 3 : 2) * sp, sp));
-          if (e.d === 3 || e.d === 6 || e.d === 12)
+          if (!caly && (e.d === 3 || e.d === 6 || e.d === 12))
             g.appendChild(s('circle', { cx: x + gw(nm, sp) / 2 + sp * 0.5, cy: st.yBottom - 2.5 * sp, r: sp * 0.2, class: 'ink' }));
           return null;
         }
@@ -7577,11 +7606,15 @@ body {
           }
           return y;
         });
-        if (o.extra) o.extra(e, x, grp);
-        return { e, x, ys, hi: Math.min(...ys), lo: Math.max(...ys), hd, flags, dias: sorted.map(n => T.diatonic(n.pitch)) };
+        return { e, x, grp, ys, hi: Math.min(...ys), lo: Math.max(...ys), hd, flags, dias: sorted.map(n => T.diatonic(n.pitch)) };
       })
       .filter(Boolean);
-    if (!items.length || items[0].hd === 'nhWhole') return;
+    const koniec = belka => {
+      if (o.extra) items.forEach(i => o.extra(i.e, i.x, i.grp, belka ? belka(i) : null));
+      if (!items.length) return null;
+      return { gora: Math.min(...items.map(i => i.hi)) - sp / 2, dol: Math.max(...items.map(i => i.lo)) + sp / 2 };
+    };
+    if (!items.length || items[0].hd === 'nhWhole') return koniec();
     const ext = items.flatMap(i => i.dias),
       up = o.dir ? o.dir === 'up' : Math.max(...ext) - mid < mid - Math.min(...ext),
       dir = up ? -1 : 1,
@@ -7596,7 +7629,8 @@ body {
         ye = clampMid(far(it) + dir * 3.4 * sp);
       g.appendChild(s('line', { x1: sx(it), x2: sx(it), y1: near(it), y2: ye, class: 'stem' }));
       if (it.flags) g.appendChild(glyph((it.flags === 2 ? 'flag16' : 'flag8') + (up ? 'Up' : 'Dn'), sx(it) - sp * 0.05, ye, sp));
-      return;
+      const z = koniec();
+      return { gora: Math.min(z.gora, ye), dol: Math.max(z.dol, ye) };
     }
     const a = items[0],
       z = items[items.length - 1];
@@ -7630,6 +7664,9 @@ body {
         else beam(sx(it) - 0.5, sx(it) + sp * 1.1, 1);
       }
     });
+    const zas = koniec(up ? it => line(sx(it), c0) : null),
+      konce = [line(sx(a), c0), line(sx(z), c0)];
+    return { gora: Math.min(zas.gora, ...konce), dol: Math.max(zas.dol, ...konce) };
   }
 
   /* partytura: events = [{t,d,notes:[{pitch,s,f,deg}],mute}], t i d w szesnastkach */
@@ -7810,7 +7847,8 @@ body {
    Pryma / nuty na dwie ręce. Zapis kawałka jest tekstem:
      'a4:2 c5+e5:4 r:2 | =e5:4'   dźwięk:długość w szesnastkach, + łączy w akord,
                                   r to pauza, | to kreska, = to nuta przytrzymana,
-                                  ^3 po dźwięku to numer palca
+                                  ^3 po dźwięku to numer palca, < przed dźwiękiem: gra lewa ręka, choć nuta
+                                  stoi na górnej pięciolinii
    Ten sam kawałek można pokazać jako papier pianisty albo zapis gitarowy z tabem.
    ========================================================================== */
 (function (P) {
@@ -7820,7 +7858,23 @@ body {
     N = P.N,
     K = P.staffTools;
 
-  /* tekst -> zdarzenia [{t, d, bar, rest?, notes: [{midi, pitch, tie, finger}]}] */
+  /* metrum ekranu albo dźwięku: pole `metrum`, bez niego 4/4, i `przedtakt` w szesnastkach.
+     takt: ile szesnastek ma takt, miara: ile ma jedno uderzenie, na które się liczy.
+     licz: odliczanie przed graniem; krótki takt i przedtakt potrzebują dwóch, żeby było do czego wejść */
+  P.METRA = [
+    [4, 4],
+    [3, 4],
+    [3, 8],
+  ];
+  P.metrum = o => {
+    const time = (o && o.metrum) || [4, 4],
+      miara = 16 / time[1],
+      takt = time[0] * miara,
+      przedtakt = (o && o.przedtakt) || 0;
+    return { time, takt, miara, przedtakt, licz: { kroki: takt * (takt < 10 || przedtakt ? 2 : 1) - przedtakt, miara, takt } };
+  };
+
+  /* tekst -> zdarzenia [{t, d, bar, rest?, lewa?, notes: [{midi, pitch, tie, finger}]}] */
   function parse(txt, barLen, pickup = 0) {
     const out = [];
     let t = 0;
@@ -7831,7 +7885,9 @@ body {
         .split(/\s+/)
         .filter(Boolean)
         .forEach(tok => {
-          const [body, dur] = tok.split(':'),
+          const [cialo, dur] = tok.split(':'),
+            lewa = cialo[0] === '<',
+            body = lewa ? cialo.slice(1) : cialo,
             d = +dur;
           if (!d) throw new Error('Zły zapis nut: ' + tok);
           if (body === 'r') out.push({ t, d, bar: bi, rest: true });
@@ -7840,6 +7896,7 @@ body {
               t,
               d,
               bar: bi,
+              lewa,
               notes: body.split('+').map(x => {
                 const [nm, fg] = x.replace('=', '').split('^'),
                   pitch = T.parsePitch(nm[0].toUpperCase() + nm.slice(1));
@@ -7949,39 +8006,82 @@ body {
     }));
   }
 
-  /* belkowanie: ósemki i krótsze w obrębie jednej miary */
+  /* belkowanie: ósemki i krótsze w obrębie jednej miary, każda ręka osobno */
   function runsOf(line, beat, pick) {
     const runs = [];
     line.forEach(e => {
       const last = runs[runs.length - 1],
         b = Math.floor((e.t - (pick % beat)) / beat);
-      if (!e.rest && e.d < 4 && last && last.beam && last.beat === b && last.bar === e.bar && !last.closed) last.ev.push(e);
+      if (!e.rest && e.d < 4 && last && last.beam && last.beat === b && last.bar === e.bar && last.lewa === !!e.lewa && !last.closed)
+        last.ev.push(e);
       else {
         if (last) last.closed = true;
-        runs.push({ ev: [e], beam: !e.rest && e.d < 4, beat: b, bar: e.bar });
+        runs.push({ ev: [e], beam: !e.rest && e.d < 4, beat: b, bar: e.bar, lewa: !!e.lewa });
       }
     });
     return runs;
   }
   const WIDTH = { 1: 25, 2: 33, 3: 39, 4: 47, 6: 57, 8: 68, 12: 82, 16: 98 };
 
+  /* jak daleko od najniższej linii sięgają główki, laski i belki każdej pięciolinii: {R: {gora, dol}, L: {gora, dol}}.
+     Na próbę, poza ekranem; odstępy w poziomie prawie nic tu nie zmieniają */
+  function zasieg(M, piece, rece, sp) {
+    const Z = {},
+      g = s('g');
+    ['R', 'L'].forEach(k => (Z[k] = { gora: 0, dol: 0 }));
+    [...rece].forEach(k =>
+      runsOf(M[k], piece.time[1] === 8 ? 6 : 4, M.pick).forEach(run => {
+        const u = run.lewa && rece.length > 1 ? 'R' : k,
+          z = K.engraveRun(run.ev, {
+            g,
+            st: K.Stave(u === 'R' ? 'treble' : 'bass', 0, sp),
+            sp,
+            X: t => t * 20,
+            sig: piece.sig || 0,
+            state: {},
+            ink: () => null,
+            takt: M.barLen,
+            dir: run.lewa ? 'dol' : null,
+          });
+        if (z) Z[u] = { gora: Math.min(Z[u].gora, z.gora), dol: Math.max(Z[u].dol, z.dol) };
+      }),
+    );
+    return Z;
+  }
   /* ile miejsca pod pięciolinią i między nimi. Litery akordu stoją jedna nad drugą, więc im większy akord w prawej ręce
-     i im wyżej wchodzi lewa, tym dalej muszą się rozsunąć */
-  function wymiary(M, rece, lit, sp = 9) {
+     i im wyżej wchodzi lewa, tym dalej muszą się rozsunąć. Belka, która schodzi nisko, spycha niżej wszystko, co pod nią.
+     podR, podL: linia nazw nut, palL: linia palców lewej ręki, noga: linia pedału, wszystko od najniższej linii pięciolinii */
+  const NOGA = 10;
+  function wymiary(M, piece, rece, lit, sp = 9) {
     const one = rece.length === 1,
+      noga = piece.pedal ? NOGA : 0,
+      Z = zasieg(M, piece, rece, sp),
+      podR = Math.max(34, Z.R.dol + 16),
+      podL = Math.max(34, Z.L.dol + 16),
+      palL = lit ? podL + 20 : Math.max(34, Z.L.dol + 13),
+      naGorze = !one && M.L.some(e => e.lewa), // palce lewej ręki stoją wtedy także pod górną pięciolinią
       stos = Math.max(1, ...(rece.includes('R') ? M.R : []).map(e => (e.rest ? 0 : e.notes.length))),
-      dol = 35 + (stos - 1) * 13.5; // linia ostatniej litery pod prawą ręką
-    if (one) return { gapY: 0, sysH: lit ? Math.max(148, 80 + dol + 6) : 126 };
-    const gora = Math.max(0, ...M.L.flatMap(e => (e.rest ? [] : e.notes.map(n => T.diatonic(n.pitch) - A3)))) * (sp / 2),
-      gapY = lit ? Math.max(72, dol + gora + 12) : Math.max(58, gora + 34);
-    return { gapY, sysH: (lit ? 198 : 174) + gapY };
+      dol = podR + 1 + (stos - 1) * 13.5, // linia ostatniej litery pod prawą ręką
+      P1 = { podR, podL, palL, noga: one && rece === 'R' ? (lit ? dol + 17 : podR) : palL + 14 };
+    if (one)
+      return Object.assign(P1, {
+        gapY: 0,
+        sysH: (lit ? Math.max(148 + (rece === 'L' ? podL - 34 : 0), 80 + dol + 6) : 126 + (rece === 'L' ? palL - 34 : 0)) + noga,
+      });
+    const gora = Math.max(0, ...M.L.flatMap(e => (e.rest || e.lewa ? [] : e.notes.map(n => T.diatonic(n.pitch) - A3)))) * (sp / 2),
+      laski = Math.max(0, -Z.L.gora - 4 * sp),
+      gapY = lit
+        ? Math.max(72, dol + gora + 12, dol + laski + 6, naGorze ? podR + 17 + Math.max(gora, laski) + 6 : 0)
+        : Math.max(58, gora + 34, Z.R.dol + laski + 8);
+    return Object.assign(P1, { gapY, sysH: (lit ? 144 : 140) + palL + gapY + noga });
   }
   const A3 = T.diatonic(T.parsePitch('A3')); // najwyższa linia w kluczu basowym
 
   /* o: {piece, view, variant, color} i do stacji: rece R|L|RL (jedna pięciolinia zamiast dwóch), w: szerokość rysunku
      (mniejsza = większe nuty), naRzad: tyle taktów w rzędzie, podpisy(n, ręka) -> 0 litera, 1 blada, 2 bez litery,
      nowe: [od, do] takty wyróżnione tłem, tu: klasy wysokości obwiedzione, bo na nich pracuje myśl stacji, bezMetrum: bez cyfr metrum, licz: własne podpisy po kolei zamiast nazw,
-     czesci: [[takt od zera, nazwa], …] nad taktem, od którego zaczyna się część */
+     czesci: [[takt od zera, nazwa], …] nad taktem, od którego zaczyna się część.
+     Kawałek z polem `pedal` (true albo numery taktów) ma pod nutami linię: ząbek to zmiana nogi */
   P.Sheet = function (o) {
     const W = o.w || 1240,
       sp = 9,
@@ -7996,6 +8096,7 @@ body {
       cur = null,
       barBoxes = [],
       labels = [],
+      nogi = new Map(),
       gpos = null;
     function draw() {
       clear(svg);
@@ -8003,6 +8104,7 @@ body {
       sys = [];
       marks = [];
       labels = [];
+      nogi = new Map();
       barBoxes = [];
       const { piece } = conf,
         guitar = conf.view === 'guitar',
@@ -8031,7 +8133,7 @@ body {
       const rece = conf.rece || 'RL',
         one = !guitar && rece.length === 1,
         lit = conf.podpisy,
-        { gapY, sysH } = guitar ? { gapY: 0, sysH: 192 } : wymiary(M, rece, lit, sp),
+        { gapY, sysH, podR, podL, palL, noga } = guitar ? { gapY: 0, sysH: 192 } : wymiary(M, piece, rece, lit, sp),
         hands = guitar
           ? [[line, 'guitar', 'R']]
           : [
@@ -8077,7 +8179,8 @@ body {
       void probe;
       barsX.forEach(b => {
         const avail = right - left - (rows.length ? headRest : headFirst);
-        if (row.length && (conf.naRzad ? row.length >= conf.naRzad : used + b.w > avail)) {
+        /* przedtakt nie liczy się do rzędu, bo zajmuje tyle co jedna nuta */
+        if (row.length && (conf.naRzad ? row.length >= conf.naRzad + (M.pick && !rows.length ? 1 : 0) : used + b.w > avail)) {
           rows.push(row);
           row = [];
           used = 0;
@@ -8167,13 +8270,34 @@ body {
           }
         });
         sys.push({ y0, h: sysH });
+        if (piece.pedal && !guitar) {
+          const ma = i => i > (M.pick ? 0 : -1) && i < M.bars && (piece.pedal === true || piece.pedal.includes(i)),
+            y = bottom + noga,
+            X = i => xs.get(M.barStart(i)).x;
+          bars.forEach((b, j) => {
+            if (!ma(b.b)) return;
+            const nx = bars[j + 1],
+              konX = nx ? X(nx.b) : end - 12,
+              dalej = nx && ma(nx.b),
+              od = j && ma(b.b - 1) ? `M${X(b.b) - 7} ${y}l7 -10l7 10` : ma(b.b - 1) ? `M${X(b.b) - 7} ${y}h14` : `M${X(b.b)} ${y - 9}v9`,
+              el = s('path', { d: od + `H${dalej ? konX - 7 : konX - (nx ? 12 : 0)}` + (dalej || ma(b.b + 1) ? '' : 'v-9'), class: 'ped' });
+            g.appendChild(el);
+            nogi.set(b.b, el);
+          });
+        }
         hands.forEach(([l, , hand], hi) => {
           const state = {};
           let cb = -1;
           const own = l.filter(e => bars.some(b => b.b === e.bar)),
-            q = st[hi],
-            lewa = hand === 'L';
-          runsOf(own, piece.time[1] === 8 ? 6 : 4, M.pick).forEach(run =>
+            lewa = hand === 'L',
+            /* tam, gdzie lewa gra na górnej pięciolinii, pauza prawej weszłaby na jej nutę */
+            zajete = !lewa && hands[1] ? hands[1][0].filter(e => e.lewa).map(e => e.t) : [];
+          runsOf(own, piece.time[1] === 8 ? 6 : 4, M.pick).forEach(run => {
+            if (run.ev[0].rest && zajete.includes(run.ev[0].t)) return;
+            /* `<` w zapisie: nuta lewej ręki na górnej pięciolinii, z laską w dół i podpisem */
+            const nr = run.lewa ? 0 : hi,
+              q = st[nr],
+              pod = !lewa || nr !== hi ? podR : podL;
             K.engraveRun(run.ev, {
               g,
               st: q,
@@ -8182,6 +8306,8 @@ body {
               sig: piece.sig,
               state,
               ink,
+              takt: M.barLen,
+              dir: run.lewa ? 'dol' : null,
               enter(e) {
                 if (e.bar !== cb) {
                   cb = e.bar;
@@ -8194,7 +8320,7 @@ body {
                 marks.push({ t: e.t, hand, el: gr });
                 return gr;
               },
-              extra(e, x, gr) {
+              extra(e, x, gr, belka) {
                 e.notes.forEach(n => {
                   if (conf.tu && conf.tu.includes(T.mod(n.midi, 12)) && !n.tie)
                     gr.appendChild(
@@ -8207,6 +8333,7 @@ body {
                     gr.appendChild(s('path', { d: `M${xa} ${y + 7}Q${(xa + x - 7) / 2} ${y + 15} ${x - 7} ${y + 7}`, class: 'tie' }));
                   }
                 });
+                if (e.lewa && run.ev[0] === e) gr.appendChild(s('text', { x: x - 8, y: top - 12, class: 'reka' }, 'lewa'));
                 const fg = e.notes.filter(n => n.finger);
                 if (fg.length && !guitar)
                   gr.appendChild(
@@ -8214,9 +8341,15 @@ body {
                       'text',
                       {
                         x,
-                        y: lewa
-                          ? yb[hi] + (lit ? 54 : 34)
-                          : Math.min(top - 12, q.y(Math.max(...e.notes.map(n => T.diatonic(n.pitch)))) - 11),
+                        y: !lewa
+                          ? Math.min(
+                              top - 12,
+                              q.y(Math.max(...e.notes.map(n => T.diatonic(n.pitch)))) - 11,
+                              belka == null ? Infinity : belka - 5,
+                            )
+                          : nr !== hi
+                            ? yb[0] + podR + (lit ? 17 : 0)
+                            : yb[hi] + palL,
                         /* palce akordu stoją na lewo od laski, żeby przez nie nie szła */
                         'text-anchor': fg.length > 1 ? 'end' : 'middle',
                         dx: fg.length > 1 ? 3 : null,
@@ -8228,17 +8361,19 @@ body {
                 if (lit && !guitar) {
                   /* litery akordu jedna nad drugą, tak jak nuty; w lewej ręce obok siebie, bo pod nimi stoją palce */
                   const own = e.notes.filter(n => !n.tie).sort((a, z) => z.midi - a.midi),
-                    stos = own.length > 1 && !lewa;
-                  own.forEach((n, i) => {
+                    stos = own.length > 1 && !lewa,
+                    nazwa = conf.licz ? conf.licz[labels.length] || '' : null;
+                  /* własny podpis jest jeden na całe uderzenie, także pod akordem */
+                  (conf.licz ? own.slice(0, 1) : own).forEach((n, i, own) => {
                     const el = s(
                       'text',
                       {
                         x: x + (own.length > 1 && !stos ? ((own.length - 1) / 2 - i) * 15 : 0),
-                        y: yb[hi] + (stos ? 35 + i * 13.5 : 34),
+                        y: yb[nr] + (stos ? pod + 1 + i * 13.5 : pod),
                         'text-anchor': 'middle',
                         style: stos ? 'font-size:14.5px' : null,
                       },
-                      conf.licz ? conf.licz[labels.length] || '' : N.name(n.pitch.lof),
+                      nazwa == null ? N.name(n.pitch.lof) : nazwa,
                     );
                     labels.push({ t: e.t, hand, midi: n.midi, el });
                     el.setAttribute('class', 'podpis p' + lit(n, hand));
@@ -8268,8 +8403,8 @@ body {
                     });
                 }
               },
-            }),
-          );
+            });
+          });
         });
       });
       const veil = s('g', { class: 'veil' });
@@ -8344,12 +8479,18 @@ body {
       },
       clearMarks() {
         marks.forEach(m => m.el.setAttribute('class', 'ev'));
+        nogi.forEach(el => el.setAttribute('class', 'ped'));
       },
       /* litera pod nutą: 0 pełna, 1 blada, 2 brak; bez t zmienia wszystkie takie nuty naraz */
       podpisz(hand, midi, poziom, t) {
         labels.forEach(q => {
           if (q.hand === hand && q.midi === midi && (t == null || q.t === t)) q.el.setAttribute('class', 'podpis p' + poziom);
         });
+      },
+      /* linia pedału w jednym takcie: 'ok', 'zle' albo nic */
+      noga(takt, cls = '') {
+        const el = nogi.get(takt);
+        if (el) el.setAttribute('class', 'ped ' + cls);
       },
       range(r) {
         range = r;
@@ -8388,18 +8529,20 @@ body {
   /* tak dobiera szerokość rysunku i liczbę taktów w rzędzie, żeby nuty były największe w pudełku bw x bh.
      Gdy całość byłaby za drobna, na ekranie zostają dwa rzędy, półtora albo jeden, a papier przewija się sam */
   function dobierz(piece, rece, bw, bh, lit = true) {
-    const bars = load(piece, 0).bars,
+    const M = load(piece, 0),
+      bars = M.bars - (M.pick ? 1 : 0),
       nat = miara(piece, rece),
-      { sysH } = wymiary(load(piece, 0), rece, lit),
+      { sysH } = wymiary(M, piece, rece, lit),
       proba = widac => {
         let best = null;
         [1, 2, 4, 8].forEach(per => {
           if (per / 2 >= bars) return;
           const p = Math.min(per, bars),
             rows = Math.min(widac, Math.ceil(bars / p)),
-            min = 104 + p * nat * 0.92,
-            k = Math.min(bw / min, bh / (rows * sysH), 2.7);
-          if (!best || k > best.k * 0.96) best = { k, naRzad: p, w: Math.round(bw / k) };
+            min = 104 + p * nat * 0.92 + (M.pick ? 52 : 0),
+            k = Math.min(bw / min, (bh - 2) / (rows * sysH), 2.7);
+          /* więcej taktów w rzędzie za odrobinę mniejsze nuty, ale nie wtedy, gdy i tak są już drobne */
+          if (!best || k > best.k * (k < CZYTELNE ? 1 : 0.96)) best = { k, naRzad: p, w: Math.round(bw / k) };
         });
         return best;
       },
@@ -8594,6 +8737,7 @@ body {
     }
     svg.append(dol, gora, napisy);
     const api = {
+      stosunek: H / (n * w), // wysokość do szerokości
       el: h('div', { class: 'klaw-box' }, svg),
       svg,
       ma: m => !!K[m],
@@ -8801,6 +8945,11 @@ body {
         o,
       ),
     );
+  /* nuty ekranu jako kawałek dla P.Sheet: tonacja stacji i metrum, przedtakt i pedał z pól ekranu */
+  const papier = o => {
+    const G = P.metrum(o);
+    return { R: o.R, L: o.L, root: Ton.lof, mode: Ton.tryb, sig: Ton.sig, time: G.time, pickup: G.przedtakt, pedal: o.pedal };
+  };
   /* o: obraz z danych stacji; wraca {el, klaw?, okno?, sheet?, tab?, start(), nuta(midi), pole(s, f), kursor(t), ev(i)} */
   P.Obraz = function (o, wlasne) {
     const out = { el: null, nuta() {}, kursor() {}, ev() {}, pole() {} };
@@ -8808,7 +8957,7 @@ body {
       const rece = o.reka || (o.R && o.L ? 'RL' : o.L ? 'L' : 'R'),
         bars = (o.R || o.L).split('|').length;
       out.sheet = P.Sheet({
-        piece: { R: o.R, L: o.L, root: Ton.lof, mode: Ton.tryb, sig: Ton.sig, time: [4, 4] },
+        piece: papier(o),
         rece,
         w: bars > 4 ? 760 : bars > 1 ? 640 : 460,
         naRzad: 2,
@@ -8819,11 +8968,11 @@ body {
       const k = o.L ? 'L' : 'R',
         bars = o[k].split('|').length;
       out.sheet = P.Sheet({
-        piece: { [k]: o[k], root: Ton.lof, mode: Ton.tryb, sig: Ton.sig, time: [4, 4] },
+        piece: papier({ [k]: o[k], metrum: o.metrum, przedtakt: o.przedtakt, pedal: o.pedal }),
         rece: k,
         w: 360 + bars * 90,
         naRzad: bars,
-        bezMetrum: true,
+        bezMetrum: !o.metrum, // cyfry stoją tam, gdzie o nich mowa
         podpisy: () => 0,
         licz: o.licz,
       });
@@ -8910,7 +9059,7 @@ body {
     }
     return out;
   };
-  P.Okna = { midi, stopien, pisz, pole };
+  P.Okna = { midi, stopien, pisz, pole, papier };
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -9730,7 +9879,9 @@ body {
 <script data-module="24-band.js">
 /* ============================================================================
    Pryma / zespół. Jeden odtwarzacz dla stacji, koncertu i Jamu.
-   bars: [{chord, ev?, drums, gtr, bass, keys, crash, fill}], takt = 16 kroków.
+   bars: [{chord, ev?, drums, gtr, bass, keys, crash, fill, dl?, przed?, sam?}], takt = 16 kroków albo `dl`.
+   dl: 12 to 3/4, 6 to 3/8. przed = przedtakt, zespół w nim milczy. Na trzy grają bębny z listy TRZY.
+   sam = w tym takcie zostaje tylko talerz, więc puls słychać, a akordu nie ma.
    hush = gitara milczy, bo gra ją człowiek; bas i bębny idą dalej.
    ev = gotowe zdarzenia riffu (t 0-15); bez nich gitara gra akord w stylu gtr.
    Zespół nie gra w kółko tego samego taktu: stopa, bas i przejścia zmieniają się
@@ -9749,9 +9900,14 @@ body {
     funk: { kick: [0, 3, 10], snare: [4, 12], ghost: [7, 9, 15], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
     balada: { kick: [0, 10], snare: [8], ride: [0, 2, 4, 6, 8, 10, 12, 14] },
     shuffle: { kick: [0, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], swing: true },
+    /* na trzy: takt ma 12 kroków, w 3/8 te same wzory idą dwa razy szybciej */
+    walc: { kick: [0], lekko: [4, 8], hat: [0, 2, 4, 6, 8, 10] },
+    kolysanka: { kick: [0], snare: [8], ride: [0, 4, 6, 8, 10] },
+    walcrock: { kick: [0, 6], snare: [8], open: [0, 4, 8] },
     stop: { kick: [0] },
     cisza: {},
   };
+  const TRZY = ['walc', 'kolysanka', 'walcrock'];
   /* druga i czwarta stopa w czwórce taktów: ten sam groove, inne nogi */
   const NOGI = {
     rock: [0, [0, 7, 10], 0, [0, 3, 8, 10]],
@@ -9760,6 +9916,9 @@ body {
     balada: [0, [0, 6, 10], 0, [0, 10, 14]],
     funk: [0, [0, 3, 10, 13], 0, [0, 6, 10]],
     shuffle: [0, [0, 6, 8], 0, [0, 8, 10, 14]],
+    walc: [0, 0, 0, [0, 10]],
+    kolysanka: [0, [0, 6], 0, [0, 10]],
+    walcrock: [0, [0, 4], 0, [0, 6, 10]],
   };
   /* przejścia: znak na szesnastkę, s werbel, h i l tomy; krótkie zajmują ostatnią miarę, długie pół taktu */
   const PRZEJSCIA = {
@@ -9809,17 +9968,20 @@ body {
     return best.used;
   }
 
+  /* takt na trzy: 12 kroków albo 6, które grają się jak 12 dwa razy szybszych */
+  const naTrzy = b => b.dl === 12 || b.dl === 6;
   function guitarStep(b, k, t, d, tone, A, z) {
     const c = b.chord,
+      trzy = naTrzy(b),
       g = (n, len, o) => A.guitar(n.midi, t + (o.off || 0), len * d, Object.assign({ s: n.s + 30, tone, vel: 0.78 }, o)),
       st = b.gtr;
     if (st === 'ring') {
       /* co drugi takt akord dobija razem ze stopą */
       const dwa = z.war % 2 && (b.drums === 'rock' || b.drums === 'hook');
-      if (k === 0) power(c).forEach((n, i) => g(n, dwa ? 9.6 : 15.4, { off: i * 0.006, vel: 0.72 }));
+      if (k === 0) power(c).forEach((n, i) => g(n, dwa ? 9.6 : trzy ? 11.4 : 15.4, { off: i * 0.006, vel: 0.72 }));
       if (dwa && k === 10) power(c).forEach((n, i) => g(n, 5.4, { off: i * 0.006, vel: 0.64 }));
     } else if (st === 'chug') {
-      const ac = [0, 6, 12];
+      const ac = trzy ? [0] : [0, 6, 12];
       if (k % 2) return;
       if (ac.includes(k))
         power(c)
@@ -9832,7 +9994,11 @@ body {
     } else if (st === 'arp') {
       const q = b.grip || (b.grip = [power(c)[0]].concat(grip(c))),
         i = [0, 1, 2, 3, 2, 1, 2, 3][(k / 2) | 0];
-      if (k % 2 === 0) g(q[i], i ? 4 : 14, { tone: 'clean', vel: i ? 0.55 : 0.7 });
+      if (k % 2 === 0) g(q[i], i ? 4 : trzy ? 11 : 14, { tone: 'clean', vel: i ? 0.55 : 0.7 });
+    } else if (st === 'pa') {
+      /* walc: bas ma „raz”, a gitara odbija się od niego na „dwa” i na „trzy” */
+      if (k === 4 || k === 8)
+        (b.grip || (b.grip = grip(c))).forEach((n, i) => g(n, 2.2, { off: i * 0.005, tone: 'clean', vel: k === 4 ? 0.6 : 0.5 }));
     } else if (st === 'boogie' && k % 2 === 0) {
       const p = power(c),
         six = k % 8 >= 4 ? 2 : 0;
@@ -9878,6 +10044,13 @@ body {
       if (m) A.bass(root + m[0], t, m[1] * d, 0.76);
       return;
     }
+    /* na trzy bas stoi na „raz”; dopiero ostatnia ósemka prowadzi do nowego akordu */
+    if (naTrzy(b)) {
+      const cel = dojscie(b, z.nast);
+      if (k === 0) A.bass(root, t, (cel === root ? 10.8 : 9.4) * d, 0.78);
+      if (k === 10 && cel !== root) A.bass(cel, t, 1.8 * d, 0.6);
+      return;
+    }
     const krok = k === 14 ? dojscie(b, z.nast) : root;
     if (b.gtr === 'arp') {
       if (k === 0) A.bass(root, t, 9 * d, 0.66);
@@ -9904,12 +10077,16 @@ body {
   function drumStep(b, k, t, A, z) {
     const D = DR[b.drums] || DR.rock,
       nogi = (NOGI[b.drums] && NOGI[b.drums][z.war]) || D.kick,
-      od = 16 - z.fill,
+      od = (naTrzy(b) ? 12 : 16) - z.fill,
       hat = (x, v) => {
         if (otwarty) otwarty.release(t, 0.02);
         const g = A.drum(x, t + Math.random() * 0.003, v);
         otwarty = x === 'open' ? g : null;
       };
+    if (b.sam) {
+      if (k % 4 === 0) hat('hat', k ? 0.42 : 0.56);
+      return;
+    }
     if (z.crash && k === 0) A.drum('crash', t, 0.8);
     if (z.fill && k >= od) {
       const W = PRZEJSCIA[z.fill][b.drums] || PRZEJSCIA[z.fill].rock,
@@ -9920,6 +10097,7 @@ body {
     }
     if (nogi && nogi.includes(k)) A.drum('kick', t, k % 8 ? 0.82 : 0.9);
     if (D.snare && D.snare.includes(k)) A.drum('snare', t, 0.82);
+    if (D.lekko && D.lekko.includes(k)) A.drum('snare', t, k === 4 ? 0.36 : 0.3);
     if (D.ghost && D.ghost.includes(k)) A.drum('snare', t, 0.16);
     if (D.ride && D.ride.includes(k)) A.drum('ride', t, k % 4 ? 0.42 : 0.62);
     /* co drugi takt talerze otwierają się na ostatnią ósemkę */
@@ -9933,8 +10111,13 @@ body {
   /* jeden krok jednego taktu; z: co w tym takcie jest inne, z `plan` */
   function stepBar(b, k, t, d, parts, A, tone, z) {
     const D = DR[b.drums] || DR.rock;
+    if (b.przed) return t;
+    if (b.dl === 6) {
+      k *= 2;
+      d /= 2;
+    }
     t += kulawy(b, k) * d;
-    if (parts.gtr && !b.hush) {
+    if (parts.gtr && !b.hush && !b.sam) {
       if (b.ev)
         b.ev
           .filter(e => e.t === k)
@@ -9945,8 +10128,8 @@ body {
           );
       else if (b.gtr) guitarStep(b, k, t, d, tone, A, z);
     }
-    if (parts.bass && b.bass !== 'none') bassStep(b, k, t, d, A, z);
-    if (parts.keys && b.keys && k === 0) klawisze(b.chord, b.keys, t, 15.6 * d, A);
+    if (parts.bass && b.bass !== 'none' && !b.sam) bassStep(b, k, t, d, A, z);
+    if (parts.keys && b.keys && !b.sam && k === 0) klawisze(b.chord, b.keys, t, (naTrzy(b) ? 11.6 : 15.6) * d, A);
     if (parts.drums && D !== DR.cisza) drumStep(b, k, t, A, z);
     return t;
   }
@@ -9970,8 +10153,9 @@ body {
     let od = i;
     while (od > 0 && !B[od].crash) od--;
     const w = petla && n < 4 ? nr : i - od,
-      cicho = b.drums === 'cisza' || b.drums === 'stop';
-    let fill = w % 4 === 3 ? 4 : 0;
+      cicho = b.drums === 'cisza' || b.drums === 'stop',
+      co = b.dl === 6 ? 8 : 4; // takt na 3/8 trwa pół zwykłego
+    let fill = w % co === co - 1 ? 4 : 0;
     if (koniec) fill = o.koda ? 8 : b.fill ? 4 : 0;
     else if (petla && n < 4) fill = nr % 8 === 7 ? 8 : fill;
     else if (i === n - 1) fill = n >= 8 || Math.floor(nr / n) % 2 ? 8 : 4;
@@ -10016,6 +10200,7 @@ body {
     riff,
     sklad,
     DR,
+    TRZY,
     plan,
     NAMES,
     power,
@@ -10026,16 +10211,29 @@ body {
     kulawy,
     bar: 0,
     /* o: {bars, bpm, loop (true/false), parts: {gtr,bass,drums,keys}, onBar(i, bar), onStep(k, i), onEvent(e, i, bar), onEnd, lead,
-       prosto: przykład bez przejść, koda: akord wspólnego uderzenia po ostatnim takcie, tylko bez pętli} */
+       prosto: przykład bez przejść, koda: akord wspólnego uderzenia po ostatnim takcie, tylko bez pętli}
+       lead: true to cztery ćwierćnuty, a dla innego metrum `licz` z P.metrum */
     play(o) {
       const n = o.bars.length,
-        count = o.lead ? 16 : 0,
+        licz = Object.assign({ kroki: 16, miara: 4, takt: 16 }, o.lead === true ? null : o.lead),
+        count = o.lead ? licz.kroki : 0,
+        dl = o.bars.map(b => b.dl || 16),
+        od = dl.map((_, i) => dl.slice(0, i).reduce((a, b) => a + b, 0)),
+        suma = od[n - 1] + dl[n - 1],
+        /* krok od startu -> krok w takcie, numer taktu w kawałku i numer taktu od startu */
+        gdzie = s => {
+          const p = Math.floor(s / suma);
+          let i = n - 1;
+          while (od[i] > s - p * suma) i--;
+          return { k: s - p * suma - od[i], i, nr: p * n + i };
+        },
         parts = Object.assign({ gtr: true, bass: true, drums: true, keys: true }, o.parts),
         tone = () => P.Audio.rhythmTone;
       let z = null;
       otwarty = null;
       Band.kon = null;
       Band.licz = count;
+      Band.takt = dl[n - 1];
       if (parts.gtr)
         P.Audio.szykuj(
           o.bars.flatMap(b =>
@@ -10049,30 +10247,27 @@ body {
         );
       P.Audio.Transport.start({
         bpm: o.bpm,
-        length: o.loop === false ? count + n * 16 : 0,
+        length: o.loop === false ? count + suma : 0,
         onEnd: o.onEnd,
         onStep(step, t, d) {
           if (step < count) {
-            if (step % 4 === 0) P.Audio.drum('tick', t, step ? 0.5 : 0.75);
+            if (step % licz.miara === 0) P.Audio.drum('tick', t, step % licz.takt ? 0.5 : 0.75);
             return;
           }
-          const k = (step - count) % 16,
-            nr = Math.floor((step - count) / 16),
-            i = nr % n,
+          const { k, i, nr } = gdzie(step - count),
             koniec = t + d;
           if (!k || !z) z = plan(o, i, nr);
           t = stepBar(o.bars[i], k, t, d, parts, P.Audio, tone(), z);
           if (o.onSched) o.onSched(k, i, t, d, step - count);
-          const kon = Band.kon || (o.koda && o.loop === false && { krok: n * 16 - 1, akord: o.koda });
+          const kon = Band.kon || (o.koda && o.loop === false && { krok: suma - 1, akord: o.koda });
           if (kon && step - count === kon.krok) koda(kon.akord, koniec, d, parts, o.bars[i].keys, P.Audio, tone());
         },
         onVisual(step) {
           if (step < count) {
-            if (o.onCount) o.onCount(4 - Math.floor(step / 4));
+            if (o.onCount) o.onCount(Math.ceil((count - step) / licz.miara));
             return;
           }
-          const k = (step - count) % 16,
-            i = Math.floor((step - count) / 16) % n,
+          const { k, i } = gdzie(step - count),
             b = o.bars[i];
           Band.bar = i;
           if (k === 0 && o.onBar) o.onBar(i, b, step - count);
@@ -10086,8 +10281,9 @@ body {
     },
     /* pętla kończy się tak jak kawałek: po takcie nr (od startu, od zera) zespół uderza razem i cichnie */
     skoncz(nr, akord) {
-      Band.kon = { krok: nr * 16 + 15, akord };
-      P.Audio.Transport.konczNa(Band.licz + nr * 16 + 16);
+      const kon = (nr + 1) * Band.takt;
+      Band.kon = { krok: kon - 1, akord };
+      P.Audio.Transport.konczNa(Band.licz + kon);
     },
     stop() {
       P.Audio.Transport.stop();
@@ -14420,6 +14616,1047 @@ body {
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
+<script data-module="30-pianino-6.js">
+/* ============================================================================
+   Pryma / linia pianina, rozdział 6: na trzy. Najpierw własny walc „Karuzela”
+   i pedał, potem „Dla Elizy”: cała pierwsza część, dźwięk po dźwięku z Mutopii
+   (kawałek `elisa` w 33-pieces). Same dane, format opisuje 32-stacje.
+   ========================================================================== */
+(function (P) {
+  'use strict';
+  const NA3 = { metrum: [3, 4] },
+    NA38 = { metrum: [3, 8] },
+    razy = (n, x) => Array(n).fill(x).join(' | '),
+    takty = (x, a, b) => x.split(' | ').slice(a, b).join(' | '),
+
+    /* ---- „Karuzela”: bas na „raz”, dwa odbicia. Mały palec stoi na A i tylko raz schodzi pół tonu niżej ---- */
+    AM = 'a2^5:4 c3^3+e3^1:4 c3+e3:4',
+    DM = 'a2^5:4 d3^2+f3^1:4 d3+f3:4',
+    FF = 'a2^5:4 c3^3+f3^1:4 c3+f3:4',
+    E7 = 'g#2^5:4 d3^2+e3^1:4 d3+e3:4',
+    KAR1 = [
+      'e5^5:8 c5^3:4 | a4^1:12 | f5^5:8 d5^3:4 | a4^1:12',
+      'e5^5:4 d5^4:4 c5^3:4 | a4^1:4 c5^2:4 f5^5:4 | e5^4:8 d5^3:4 | b4^1:12',
+    ].join(' | '),
+    KAR2 = [
+      'e5^5:8 c5^3:4 | a4^1:12 | f5^5:8 d5^3:4 | a4^1:12',
+      'e5^5:4 c5^3:4 a4^1:4 | b4^4:4 c5^5:4 b4^4:4 | g#4^2:8 b4^4:4 | a4^3:12',
+    ].join(' | '),
+    KAR1_L = [AM, AM, DM, DM, AM, FF, E7, E7].join(' | '),
+    KAR2_L = [AM, AM, DM, DM, AM, E7, E7, 'a2^5:4 c3^3+e3^1:8'].join(' | '),
+    KAR1_C = '1m 1m 4m 4m 1m b6 5_7 5_7',
+    KAR2_C = '1m 1m 4m 4m 1m 5_7 5_7 1m',
+
+    /* ---- środek walca: bas nisko, dwie nuty wysoko, a w środku noga ---- */
+    SRO = [
+      'r:4 g5^5:4 e5^3:4 | d5^2:12 | r:4 e5^5:4 c5^3:4 | a4^1:12',
+      'r:4 g5^5:4 f5^4:4 | e5^3:4 d5^2:4 c5^1:4 | b4^1:4 c5^2:4 d5^3:4 | e5^4:12',
+    ].join(' | '),
+    WC = 'c3^5:4 g3^2:4 e4^1:4',
+    WG = 'g2^5:4 d3^2:4 b3^1:4',
+    WA = 'a2^5:4 e3^2:4 c4^1:4',
+    WF = 'f2^5:4 c3^2:4 a3^1:4',
+    WE = 'g#2^5:4 e3^2:4 b3^1:4',
+    WD = 'f2^5:4 d3^2:4 a3^1:4', // Dm z F w basie, tylko na kartach
+    SRO_L = [WC, WG, WA, WF, WC, WA, WE, WE].join(' | '),
+    SRO_C = 'b3 b7 1m b6 b3 1m 5_7 5_7',
+
+    /* ---- „Dla Elizy”: takty z wydania, palce własne. Bez nut jest tylko przedtakt i takty wahania w lewej ---- */
+    PRZ = { metrum: [3, 8], przedtakt: 2 },
+    WST = 'e5^5:1 d#5^4:1', // przedtakt
+    WAH = 'e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1',
+    A_R = 'a4^1:2 r:1 c4^1:1 e4^2:1 a4^4:1',
+    E_R = 'b4^5:2 r:1 e4^1:1 g#4^2:1 b4^4:1',
+    C_R = 'c5^5:2 r:1 e4^1:1 e5^5:1 d#5^4:1',
+    E2_R = 'b4^5:2 r:1 e4^1:1 c5^4:1 b4^3:1',
+    A_L = 'a2^5:1 e3^2:1 a3^1:1 r:3',
+    E_L = 'e2^5:1 e3^2:1 g#3^1:1 r:3',
+    /* osiem taktów tematu bez ostatniego, a ostatni zależy od tego, co dalej */
+    TEM = [WAH, A_R, E_R, C_R, WAH, A_R, E2_R].join(' | '),
+    TEM_L = ['r:6', A_L, E_L, A_L, 'r:6', A_L, E_L].join(' | '),
+    TEM_C = '- 1m 5 1m - 1m 5',
+    DALEJ = 'a4^2:4 e5^5:1 d#5^4:1', // jeszcze raz temat
+    DO_S = 'a4^2:2 r:1 b4^1:1 c5^2:1 d5^3:1', // do środka
+    KON = 'a4^2:4', // z przedtaktem na początku ostatni takt jest o tyle krótszy
+    KON_L = 'a2^5:1 e3^2:1 a3^1:1 r:1',
+    /* środek: C, G, Am i E, które wędruje z ręki do ręki aż na samą górę */
+    JAS = 'e5^4:3 g4^1:1 f5^5:1 e5^4:1 | d5^4:3 f4^1:1 e5^5:1 d5^4:1 | c5^4:3 e4^1:1 d5^5:1 c5^4:1',
+    JAS_L = `c3^5:1 g3^2:1 c4^1:1 r:3 | g2^5:1 g3^2:1 b3^1:1 r:3 | ${A_L}`,
+    SCH = 'b4^3:2 r:1 e4^1:1 e5^5:1 r:1 | r:1 e5^1:1 e6^5:1 r:1 r:1 d#5^4:1 | e5^5:2 r:1 d#5^4:1 e5^5:1 d#5^4:1',
+    SCH_L = 'e2^5:1 e3^5:1 <e4^1:1 r:2 <e4^5:1 | <e5^1:1 r:2 <d#5^3:1 <e5^2:1 r:1 | r:1 <d#5^3:1 <e5^2:1 r:3',
+    SRE = JAS + ' | ' + SCH,
+    SRE_L = JAS_L + ' | ' + SCH_L,
+    SRE_C = 'b3 b7 1m 5 - -',
+    /* w których taktach (od `od`) lewa rozlewa akord, więc gra tam noga */
+    fale = (od, ...L) => L.map(i => od + i),
+    NOGA_T = od => fale(od, 1, 2, 3, 5, 6, 7),
+    NOGA_S = od => fale(od, 0, 1, 2, 3);
+
+  P.rozdzial(
+    'pianino',
+    6,
+    {
+      t: 'Na trzy',
+      d: 'Muzyka przestaje maszerować i zaczyna się kołysać. Własny walc, pedał i „Dla Elizy”.',
+      umiem: [
+        ['czytać i liczyć na trzy', 'p31', 'nowe'],
+        ['używać pedału i nie rozmazywać', 'p32', 'Środek z zespołem'],
+        ['zagrać „Dla Elizy” aż do powrotu tematu', 'pk6', 'Dla Elizy'],
+      ],
+    },
+    [
+      {
+        id: 'p31',
+        t: 'Raz, dwa, trzy',
+        min: 14,
+        nowe: 'metrum 3/4',
+        mysl: 'Na cztery muzyka maszeruje, na trzy się kołysze. Bas stoi na „raz”, a „dwa” i „trzy” od niego odbijają.',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Karuzela',
+            p: [
+              'Do tej pory wszystko maszerowało. Dziś zagrasz walca: bas, dwa lekkie odbicia i melodia, która kręci się nad nimi.',
+              'Lewa ręka trzyma całą karuzelę i prawie nie rusza się z miejsca.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: takty(KAR1, 0, 4), L: takty(KAR1_L, 0, 4) }, NA3),
+            graj: Object.assign({ nuty: KAR1, bas: KAR1_L, bpm: 116, drums: 'walc', c: KAR1_C }, NA3),
+          },
+          {
+            typ: 'wiem',
+            t: 'Takt na trzy',
+            p: [
+              'Liczba na górze mówi, ile razy liczysz w takcie. Zamiast czterech ćwierćnut są trzy: **raz**, dwa, trzy, **raz**, dwa, trzy.',
+              'Bas staje na „raz”. Reszta ręki tylko się od niego odbija, krótko i lżej.',
+            ],
+            obraz: Object.assign({ typ: 'rytm', L: 'a2:4 c3+e3:4 c3+e3:4 | a2:4 d3+f3:4 d3+f3:4', licz: ['raz', 'dwa', 'trzy', 'raz', 'dwa', 'trzy'] }, NA3),
+            graj: Object.assign({ bas: [AM, DM, AM, DM].join(' | '), bpm: 104, drums: 'walc' }, NA3),
+          },
+          {
+            typ: 'ucho',
+            pyt: 'Na cztery czy na trzy?',
+            wsk: 'Znajdź najmocniejsze uderzenie i policz, po ilu wraca.',
+            odp: ['Na cztery', 'Na trzy'],
+            ile: 6,
+            przesun: [0, 2, -2],
+            proby: [
+              {
+                o: 0,
+                graj: { nuty: 'e5:8 c5:4 a4:4 | f5:8 d5:4 a4:4 | e5:16', bpm: 116, drums: 'hook' },
+                po: 'Raz, dwa, trzy, cztery. Maszeruje.',
+              },
+              { o: 0, graj: { bas: razy(3, 'a2:4 c3+e3:4 c3+e3:4 c3+e3:4'), bpm: 116 }, po: 'Po basie są trzy odbicia, razem cztery.' },
+              {
+                o: 1,
+                graj: Object.assign({ nuty: 'e5:8 c5:4 | a4:12 | f5:8 d5:4 | a4:12', bpm: 116, drums: 'walc' }, NA3),
+                po: 'Raz, dwa, trzy. Te same nuty, a się kołyszą.',
+              },
+              { o: 1, graj: Object.assign({ bas: razy(4, 'a2:4 c3+e3:4 c3+e3:4'), bpm: 116 }, NA3), po: 'Po basie dwa odbicia i znowu bas.' },
+            ],
+          },
+          {
+            typ: 'buduj',
+            t: 'Bas i odbicie',
+            klaw: ['g2', 'f3'],
+            kolejno: true,
+            zad: [
+              { p: 'Na „raz” bas {n:A}, na „dwa” odbicie {n:C} i {n:E}. Razem to {k:Am}.', cel: ['a2', 'c3', 'e3'], po: 'Palce 5, 3, 1.' },
+              {
+                p: 'Bas zostaje. Odbicie krok wyżej: {n:D} i {n:F}. Teraz to {k:Dm}.',
+                cel: ['a2', 'd3', 'f3'],
+                inne: { C: '{n:C} przechodzi na {n:D}.', E: '{n:E} przechodzi na {n:F}.' },
+                po: 'Mały palec leży, ruszają się dwa pozostałe.',
+              },
+              { p: '{k:F}: bas dalej {n:A}, odbicie {n:C} i {n:F}.', cel: ['a2', 'c3', 'f3'], po: 'Dłoń ta sama, tylko kciuk zostaje wyżej.' },
+              {
+                p: 'I {k:E7}. Bas schodzi o pół tonu na {n:G#}, odbicie to {n:D} i {n:E}.',
+                cel: ['g#2', 'd3', 'e3'],
+                inne: { A: 'Pół tonu niżej, na czarny klawisz.' },
+                po: '{n:G#} ciągnie z powrotem do {n:A}, tak samo jak w prawej ręce.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Lewa ręka kręci karuzelą',
+              reka: 'L',
+              L: KAR1_L,
+              bpm: [92],
+              tu: ['A', 'G#'],
+              wsk: 'W ramkach bas na „raz”. Odbicia graj lżej.',
+            },
+            NA3,
+          ),
+          Object.assign({ typ: 'nowe', reka: 'R', pula: ['a4', 'b4', 'c5', 'd5', 'e5'], rytm: [4, 8, 12], takty: 3, ile: 5 }, NA3),
+          Object.assign({ typ: 'gram', t: 'Melodia', reka: 'R', R: KAR1 + ' | ' + KAR2, L: KAR1_L + ' | ' + KAR2_L, bpm: [100], wsk: 'Lewą gra Pryma.' }, NA3),
+          Object.assign({ typ: 'gram', t: 'Osiem taktów na dwie ręce', reka: 'RL', R: KAR1, L: KAR1_L, bpm: [76] }, NA3),
+          Object.assign(
+            {
+              typ: 'nowe',
+              reka: 'RL',
+              pula: ['g#4', 'a4', 'b4', 'c5', 'd5', 'e5', 'f5'],
+              pulaL: ['g#2', 'a2', 'c3+e3', 'd3+f3', 'c3+f3', 'd3+e3'],
+              rytm: [4, 8, 12],
+              klocki: [
+                { L: AM, x: ['a4', 'c5', 'e5'] },
+                { L: DM, x: ['a4', 'd5', 'f5'] },
+                { L: FF, x: ['a4', 'c5', 'f5'] },
+                { L: E7, x: ['g#4', 'b4', 'd5'] },
+              ],
+              takty: 3,
+              ile: 4,
+              wsk: 'Lewa ręka zna już te cztery chwyty, tylko kolejność jest nowa.',
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'solo',
+              t: 'Twoja kolej: odpowiedz na trzy',
+              wsk: 'Dwa takty Prymy, dwa Twoje. Najmocniejszą nutę daj na „raz”.',
+              c: '1m 4m 5_7 1m',
+              bpm: 112,
+              drums: 'walc',
+              gtr: 'pa',
+              klaw: ['g#4', 'f5'],
+              pula: ['G#', 'A', 'B', 'C', 'D', 'E', 'F'],
+              pyt: ['e5:8 c5:4 | d5:8 f5:4', 'a4:4 c5:4 e5:4 | f5:12', 'c5:8 e5:4 | d5:4 c5:4 a4:4'],
+              rady: [
+                'Trzy nuty wystarczą. Skończ na {n:A}.',
+                'Długa na „raz”, krótka na „trzy”.',
+                'Zostaw „raz” basowi i wejdź dopiero na „dwa”.',
+                'Po swojemu, byle się kręciło.',
+              ],
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Finał: Karuzela z zespołem',
+              reka: 'RL',
+              tryb: 'puls',
+              R: KAR1 + ' | ' + KAR2,
+              L: KAR1_L + ' | ' + KAR2_L,
+              bpm: [84, 116],
+              zespol: { drums: 'walc', gtr: 'none', c: KAR1_C + ' ' + KAR2_C },
+            },
+            NA3,
+          ),
+        ],
+      },
+      {
+        id: 'p32',
+        t: 'Noga',
+        min: 14,
+        nowe: 'pedał',
+        mysl: 'Pedał zbiera dźwięki jednego akordu. Nowy akord to nowa noga: puść i wciśnij zaraz po uderzeniu.',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Środek karuzeli',
+            p: [
+              'W środku walca robi się szeroko. Lewa bierze bas na dole, a zaraz potem dwie nuty wysoko.',
+              'Żaden palec nie utrzyma tego basu do końca taktu. Utrzyma go noga.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: takty(SRO, 0, 4), L: takty(SRO_L, 0, 4), pedal: true }, NA3),
+            graj: Object.assign({ nuty: SRO, bas: SRO_L, bpm: 96, pedal: true, drums: 'kolysanka', c: SRO_C }, NA3),
+          },
+          {
+            typ: 'wiem',
+            t: 'Nowy akord, nowa noga',
+            p: [
+              'Pedał, ten po prawej, trzyma wszystko, co zagrasz, nawet gdy palców już tam nie ma. Trzyma też to, czego nie chcesz.',
+              'Dlatego na każdym „raz”: palce grają nowy bas, noga **puszcza** i od razu **wciska** z powrotem. Najpierw palce, potem noga.',
+            ],
+            obraz: Object.assign(
+              { typ: 'rytm', L: 'a2:4 e3:4 c4:4 | f2:4 c3:4 a3:4 | c3:4 g3:4 e4:4', pedal: true },
+              NA3,
+            ),
+            graj: Object.assign({ bas: [WA, WF, WC, WG].join(' | '), bpm: 84, pedal: true }, NA3),
+          },
+          {
+            typ: 'ucho',
+            pyt: 'Czysto czy zlane?',
+            wsk: 'Czy stary akord znika, gdy przychodzi nowy?',
+            odp: ['Czysto', 'Zlane'],
+            ile: 6,
+            przesun: [0, 2, -1],
+            proby: [
+              {
+                o: 0,
+                graj: Object.assign({ bas: [WA, WF, WA].join(' | '), bpm: 96, pedal: true }, NA3),
+                po: 'Każdy akord ma swoją nogę.',
+              },
+              {
+                o: 0,
+                graj: Object.assign({ bas: [WC, WG, WC].join(' | '), bpm: 96, pedal: true }, NA3),
+                po: '{k:C} zniknęło, zanim rozlało się {k:G}.',
+              },
+              {
+                o: 1,
+                graj: Object.assign({ bas: [WA, WG, WF].join(' | '), bpm: 96, pedal: 'zlane' }, NA3),
+                po: 'Trzy akordy naraz. Noga nie puściła ani razu.',
+              },
+              {
+                o: 1,
+                graj: Object.assign({ bas: [WC, WG, WE].join(' | '), bpm: 96, pedal: 'zlane' }, NA3),
+                po: '{n:G} i {n:G#} leżą na sobie i zgrzytają.',
+              },
+            ],
+          },
+          {
+            typ: 'buduj',
+            t: 'Rozlej akord',
+            klaw: ['f2', 'e4'],
+            kolejno: true,
+            zad: [
+              {
+                p: '{k:Am} szeroko: {n:A}, {n:E}, {n:C}. Po kolei, z nogą. Palce mogą puścić, dźwięk zostaje.',
+                cel: ['a2', 'e3', 'c4'],
+                pedal: true,
+                po: 'Pryma, kwinta i tercja dopiero na górze. Palce 5, 2, 1.',
+              },
+              {
+                p: 'Nowa noga i {k:F}: {n:F}, {n:C}, {n:A}.',
+                cel: ['f2', 'c3', 'a3'],
+                pedal: true,
+                po: 'Ten sam rozstaw, ręka tylko się przesunęła.',
+              },
+              { p: '{k:C}: {n:C}, {n:G}, {n:E}.', cel: ['c3', 'g3', 'e4'], pedal: true, po: 'Najwyżej, a dalej 5, 2, 1.' },
+              {
+                p: 'I {k:E7} od {n:G#}: {n:G#}, {n:E}, {n:B}.',
+                cel: ['g#2', 'e3', 'b3'],
+                pedal: true,
+                inne: { G: 'Bas stoi na czarnym: {n:G#}.' },
+                po: 'Bas znowu tuż pod {n:A}. Wiadomo, dokąd to idzie.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Same fale z nogą',
+              reka: 'L',
+              L: SRO_L,
+              bpm: [72],
+              pedal: true,
+              wsk: 'Ząbek na linii pod nutami to zmiana nogi: puść i wciśnij.',
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'nowe',
+              reka: 'L',
+              pula: ['f2', 'g2', 'g#2', 'a2', 'c3', 'd3', 'e3', 'g3', 'a3', 'b3', 'c4', 'e4'],
+              klocki: [{ L: WA }, { L: WF }, { L: WC }, { L: WG }, { L: WE }, { L: WD }],
+              takty: 4,
+              ile: 4,
+              wsk: 'Szerokie akordy w nowej kolejności. Najpierw przeczytaj bas, reszta ręki idzie za nim.',
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Melodia czeka na bas',
+              reka: 'R',
+              R: SRO,
+              L: SRO_L,
+              bpm: [84],
+              pedal: true,
+              wsk: '„Raz” należy do basu, melodia wchodzi na „dwa”. Lewą gra Pryma.',
+            },
+            NA3,
+          ),
+          Object.assign({ typ: 'gram', t: 'Środek na dwie ręce', reka: 'RL', R: SRO, L: SRO_L, bpm: [66], pedal: true }, NA3),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Środek z zespołem',
+              reka: 'RL',
+              tryb: 'puls',
+              R: SRO,
+              L: SRO_L,
+              bpm: [63, 88],
+              pedal: true,
+              zespol: { drums: 'kolysanka', gtr: 'none', c: SRO_C },
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Finał: cała karuzela',
+              reka: 'RL',
+              tryb: 'puls',
+              R: [KAR2, SRO, KAR2].join(' | '),
+              L: [KAR2_L, SRO_L, KAR2_L].join(' | '),
+              bpm: [80, 108],
+              pedal: [8, 9, 10, 11, 12, 13, 14, 15],
+              czesci: [
+                [0, 'Karuzela'],
+                [8, 'Środek z nogą'],
+                [16, 'Powrót'],
+              ],
+              wsk: 'Noga tylko w środku. Karuzela ma skakać, więc tam pedał jest w górze.',
+              zespol: {
+                drums: ['walc', 'kolysanka', 'walc'],
+                gtr: 'none',
+                c: [KAR2_C, SRO_C, KAR2_C].join(' '),
+              },
+            },
+            NA3,
+          ),
+        ],
+      },
+      {
+        id: 'p33',
+        t: 'Nuta, która się waha',
+        min: 14,
+        nowe: 'metrum 3/8 i przedtakt',
+        mysl: '{n:E} i {n:D#} dzieli pół tonu. Póki się wahają, nie wiadomo, gdzie jest dom. Mówi to dopiero lewa ręka.',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Temat, który znasz',
+            p: [
+              '„Dla Elizy” Beethovena, dźwięk po dźwięku. Cały temat to jedna nuta, która nie może się zdecydować, i dwa akordy.',
+              'Dziś prawa ręka. Lewą zagra Pryma.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: `${WST} | ${takty(TEM, 0, 4)}` }, PRZ),
+            graj: Object.assign(
+              { nuty: `${WST} | ${TEM} | ${KON}`, bas: `r:2 | ${TEM_L} | ${KON_L}`, bpm: 56, pedal: NOGA_T(1), rowno: true },
+              PRZ,
+            ),
+          },
+          {
+            typ: 'wiem',
+            t: 'Trzy ósemki i przedtakt',
+            p: [
+              'W 3/8 liczysz ósemki. Takt jest krótki, mieści sześć szesnastek: **raz** i **dwa** i **trzy** i.',
+              'Dwie pierwsze nuty stoją przed kreską. To przedtakt: rozbieg, po którym dopiero przychodzi „raz”.',
+            ],
+            obraz: Object.assign(
+              {
+                typ: 'rytm',
+                R: 'e5:1 d#5:1 | e5:1 d#5:1 e5:1 b4:1 d5:1 c5:1 | a4:4',
+                licz: ['trzy', 'i', 'raz', 'i', 'dwa', 'i', 'trzy', 'i', 'raz'],
+              },
+              PRZ,
+            ),
+            graj: Object.assign({ nuty: `${WST} | ${WAH} | a4:4`, bpm: 40 }, PRZ),
+          },
+          Object.assign(
+            { typ: 'gram', t: 'Zawahanie', reka: 'R', R: `${WST} | ${WAH} | a4^1:4`, L: `r:2 | r:6 | ${KON_L}`, bpm: [44], tu: ['D#'] },
+            PRZ,
+          ),
+          {
+            typ: 'ucho',
+            pyt: 'Wiadomo już, gdzie jest dom?',
+            wsk: 'Czy na końcu coś stanęło, czy dalej się waha?',
+            odp: ['Jeszcze nie', 'Już wiadomo'],
+            ile: 6,
+            przesun: [0, 3, -2],
+            proby: [
+              { o: 0, graj: Object.assign({ nuty: `${WST} | e5:1 d#5:1 e5:1 d#5:1 e5:1 d#5:1 | e5:4`, bpm: 48 }, PRZ), po: 'Samo pół tonu tam i z powrotem.' },
+              { o: 0, graj: Object.assign({ nuty: `${WST} | e5:1 d#5:1 e5:1 b4:1 d5:1 c5:1`, bpm: 48 }, PRZ), po: 'Urwane tuż przed odpowiedzią.' },
+              {
+                o: 1,
+                graj: Object.assign({ nuty: `${WST} | ${WAH} | a4:4`, bas: `r:2 | r:6 | ${KON_L}`, bpm: 48, rowno: true }, PRZ),
+                po: 'Lewa powiedziała: dom jest w {n:A}, i to w moll.',
+              },
+              {
+                o: 1,
+                graj: Object.assign(
+                  { nuty: `${WST} | e5:1 d#5:1 e5:1 g4:1 b4:1 d5:1 | c5:4`, bas: 'r:2 | r:6 | c3:1 g3:1 c4:1 r:1', bpm: 48, rowno: true },
+                  PRZ,
+                ),
+                po: 'Początek ten sam, a dom gdzie indziej: {k:C}, jasno.',
+              },
+            ],
+          },
+          {
+            typ: 'buduj',
+            t: 'Jedno wahanie, trzy domy',
+            klaw: ['g4', 'f5'],
+            kolejno: true,
+            zad: [
+              { p: 'Bez zespołu: {n:E}, {n:D#}, {n:E}, {n:D#}, {n:E}.', cel: ['e5', 'd#5', 'e5', 'd#5', 'e5'], po: 'Nic nie wiadomo. I o to chodzi.' },
+              {
+                p: 'Pod spodem {k:Am}: {n:E}, {n:D#}, {n:E}, {n:C}.',
+                tlo: ['1m'],
+                cel: ['e5', 'd#5', 'e5', 'c5'],
+                po: '{n:E} jest kwintą {k:Am}. Ciemno, to dom z „Elizy”.',
+              },
+              {
+                p: 'To samo nad {k:C}: {n:E}, {n:D#}, {n:E}, {n:C}.',
+                tlo: ['b3'],
+                cel: ['e5', 'd#5', 'e5', 'c5'],
+                po: 'Te same cztery nuty, a jasno. {n:E} jest teraz tercją {k:C}.',
+              },
+              {
+                p: 'I nad {k:E}: {n:E}, {n:D#}, {n:E}, {n:B}.',
+                tlo: ['5'],
+                cel: ['e5', 'd#5', 'e5', 'b4'],
+                po: '{n:E} samo jest prymą. O tym, co znaczy nuta, decyduje to, co leży pod nią.',
+              },
+            ],
+          },
+          Object.assign({ typ: 'nowe', reka: 'R', pula: ['a4', 'b4', 'c5', 'd5', 'd#5', 'e5'], rytm: [1, 2, 4], takty: 3, ile: 5 }, NA38),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Rozłożony akord',
+              reka: 'R',
+              R: `${A_R} | ${E_R} | c5^5:6`,
+              L: `${A_L} | ${E_L} | ${A_L}`,
+              bpm: [44],
+              pedal: true,
+              wsk: 'Najpierw {k:Am}, potem {k:E}. Zaczyna kciuk, a rozbieg kończy się na „raz”.',
+            },
+            NA38,
+          ),
+          Object.assign({ typ: 'nowe', reka: 'R', pula: ['c4', 'e4', 'g#4', 'a4', 'b4', 'c5'], rytm: [1, 2, 4], takty: 3, ile: 4 }, NA38),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Cały temat prawą ręką',
+              reka: 'R',
+              R: `${WST} | ${TEM} | ${KON}`,
+              L: `r:2 | ${TEM_L} | ${KON_L}`,
+              bpm: [46],
+              pedal: NOGA_T(1),
+              wsk: 'Drugi raz kończy inaczej: {n:C}, {n:B}, {n:A}. Prosto do domu.',
+            },
+            PRZ,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Finał: temat w pulsie',
+              reka: 'R',
+              tryb: 'puls',
+              R: `${WST} | ${TEM} | ${KON}`,
+              L: `r:2 | ${TEM_L} | ${KON_L}`,
+              bpm: [40, 56],
+              pedal: NOGA_T(1),
+              wsk: 'Na wahaniu zespół milknie i zostajesz sam na sam z talerzem.',
+              zespol: { drums: 'walc', gtr: 'none', c: `- ${TEM_C} 1m` },
+            },
+            PRZ,
+          ),
+        ],
+      },
+      {
+        id: 'pp6',
+        t: 'Próba',
+        min: 9,
+        proba: true,
+        nowe: 'Nic nowego: stare melodie na trzy i osiem taktów walca dla Ciebie',
+        z: [4, 5, 6],
+        stroje: [
+          Object.assign(
+            {
+              ze: 'p14',
+              co: 'Finał: Oda z zespołem',
+              t: 'Oda na trzy',
+              wsk: 'Te same nuty co w marszu, tylko druga z każdej pary jest teraz krótka.',
+              R: [
+                'e4^3:8 e4:4 | f4^4:8 g4^5:4 | g4:8 f4^4:4 | e4^3:8 d4^2:4 | c4^1:8 c4:4 | d4^2:8 e4^3:4 | e4:8 d4^2:4 | d4:12',
+                'e4^3:8 e4:4 | f4^4:8 g4^5:4 | g4:8 f4^4:4 | e4^3:8 d4^2:4 | c4^1:8 c4:4 | d4^2:8 e4^3:4 | d4^2:8 c4^1:4 | c4:12',
+              ].join(' | '),
+              bpm: [92, 132],
+              zespol: { drums: 'walc', gtr: 'pa', c: '1 1 5 5 1 1 5 5 1 1 5 5 1 1 5 1' },
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              ze: 'p7',
+              co: 'Finał: las z zespołem',
+              t: 'Las na trzy',
+              wsk: 'Ta sama ścieżka, inny krok: trzy nuty i zatrzymanie.',
+              R: 'a4^3:4 b4^4:4 c5^5:4 | a4^3:12 | g#4^2:4 b4^4:4 g#4^2:4 | e4^1:12 | a4^3:4 b4^4:4 c5^5:4 | b4^4:8 g#4^2:4 | b4^4:4 e4^1:4 g#4^2:4 | a4^3:12',
+              bpm: [80, 112],
+              zespol: { drums: 'kolysanka', gtr: 'pa', c: '1m 1m 5 5 1m 5 5 1m' },
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              ze: 'p20',
+              co: 'Finał: Zamek z zespołem',
+              t: 'Zamek na trzy',
+              wsk: 'Zamek bez galopu. Z marszu znika co czwarta miara, a werbel stoi na trzy.',
+              R: 'd4^1:4 f4^2:4 a4^4:4 | bb4^5:4 a4^4:4 g4^3:4 | e4^1:4 g4^3:4 bb4^5:4 | a4^4:12 | d4^1:4 f4^2:4 a4^4:4 | bb4^5:4 a4^4:4 g4^3:4 | g4^4:4 f4^3:4 e4^2:4 | d4^1:12',
+              bpm: [84, 120],
+              zespol: { drums: 'walcrock', gtr: 'ring', c: '1m 4m 5 5 1m 4m 5 1m' },
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              ze: 'p17',
+              co: 'Finał: akompaniament z zespołem',
+              t: 'Walc z akordów',
+              wsk: 'Bas w lewej na „raz”, akord w prawej na „dwa” i na „trzy”.',
+              R: razy(
+                2,
+                'r:4 c4^1+e4^3+g4^5:4 c4+e4+g4:4 | r:4 c4^1+e4^2+a4^5:4 c4+e4+a4:4 | r:4 c4^1+f4^3+a4^5:4 c4+f4+a4:4 | r:4 b3^1+d4^2+g4^5:4 b3+d4+g4:4',
+              ),
+              L: razy(2, 'c3^1:12 | a2^3:12 | f2^5:12 | g2^4:12'),
+              bpm: [80, 112],
+              zespol: { drums: 'walc', gtr: 'none', c: '1 6m 4 5 1 6m 4 5' },
+            },
+            NA3,
+          ),
+        ],
+        solo: Object.assign(
+          {
+            t: 'Twoja kolej: ciężki walc',
+            wsk: 'Cztery akordy, dwa razy w kółko. Zespół gra ciężko, więc Ty możesz lekko.',
+            c: '1m b6 b3 b7 1m b6 5_7 1m',
+            bpm: 116,
+            drums: 'walcrock',
+            gtr: 'ring',
+            klaw: ['g#4', 'g5'],
+            pula: ['A', 'B', 'C', 'D', 'E', 'G', 'G#'],
+            rady: ['Trzymaj jedną nutę przez cały takt i patrz, które kropki są pełne.', 'Teraz ruszaj się na „trzy” i ląduj na „raz”.'],
+          },
+          NA3,
+        ),
+      },
+      {
+        id: 'p34',
+        t: 'Lewa podaje prawej',
+        min: 14,
+        nowe: 'akord podzielony między ręce, niskie {n:E}',
+        mysl: 'Jeden akord grają dwie ręce: lewa zaczyna, prawa kończy. Słychać jedną falę, a nie dwie dłonie.',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Teraz obie ręce',
+            p: [
+              'Prawą już masz. Lewa gra tylko wtedy, gdy prawa milczy, więc ręce prawie nigdy nie ruszają razem.',
+              'Trudność jest w jednym miejscu: tam, gdzie jedna oddaje drugiej.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: `${WST} | ${takty(TEM, 0, 3)}`, L: `r:2 | ${takty(TEM_L, 0, 3)}`, pedal: [2, 3] }, PRZ),
+            graj: Object.assign(
+              { nuty: `${WST} | ${TEM} | ${KON}`, bas: `r:2 | ${TEM_L} | ${KON_L}`, bpm: 56, pedal: NOGA_T(1), rowno: true },
+              PRZ,
+            ),
+          },
+          {
+            typ: 'wiem',
+            t: 'Sześć nut, jeden akord',
+            p: [
+              'Lewa: {n:A}, {n:E}, {n:A}. Prawa: {n:C}, {n:E}, {n:A}. Każda ręka ma trzy szesnastki, a razem to jedno długie {k:Am}.',
+              'Czwarta nuta decyduje o wszystkim. Prawa ma wejść dokładnie tak głośno, jak lewa skończyła.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: 'r:3 c4^1:1 e4^2:1 a4^4:1 | b4^5:6', L: `${A_L} | e2^5:1 e3^2:1 g#3^1:1 r:3`, pedal: true }, NA38),
+            graj: Object.assign(
+              { nuty: 'r:3 c4:1 e4:1 a4:1 | r:3 e4:1 g#4:1 b4:1 | c5:6', bas: `${A_L} | ${E_L} | ${A_L}`, bpm: 48, pedal: true, rowno: true },
+              NA38,
+            ),
+          },
+          {
+            typ: 'ucho',
+            pyt: 'Jedna fala czy szew?',
+            wsk: 'Słuchaj środka taktu, tam zmieniają się ręce.',
+            odp: ['Jedna fala', 'Słychać szew'],
+            ile: 6,
+            przesun: [0, 2, -2],
+            proby: [
+              {
+                o: 0,
+                graj: Object.assign({ nuty: razy(2, 'a2:1 e3:1 a3:1 c4:1 e4:1 a4:1'), bpm: 46, pedal: true }, NA38),
+                po: 'Nie da się powiedzieć, gdzie zmieniła się ręka.',
+              },
+              {
+                o: 0,
+                graj: Object.assign({ nuty: razy(2, 'e2:1 e3:1 g#3:1 e4:1 g#4:1 b4:1'), bpm: 46, pedal: true }, NA38),
+                po: '{k:E} rozlane równo przez dwie oktawy.',
+              },
+              {
+                o: 1,
+                graj: Object.assign({ nuty: razy(2, 'r:3 c4:1 e4:1 a4:1'), bas: razy(2, 'a2:1 e3:1 a3:1 r:3'), bpm: 46, pedal: true }, NA38),
+                po: 'Prawa weszła dużo głośniej niż lewa.',
+              },
+              {
+                o: 1,
+                graj: Object.assign({ nuty: razy(2, 'a2:1 e3:1 a3:1 r:1 c4:1 e4:1'), bpm: 46, pedal: true }, NA38),
+                po: 'Prawa się spóźniła i w fali jest dziura.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Lewa zaczyna falę',
+              reka: 'L',
+              L: [A_L, E_L, A_L, E_L, A_L].join(' | '),
+              bpm: [44],
+              pedal: true,
+              wsk: 'Niskie {n:E} jest nowe: stoi pod pięciolinią, na jednej dodanej kresce.',
+            },
+            NA38,
+          ),
+          Object.assign({ typ: 'nowe', reka: 'L', pula: ['e2', 'a2', 'e3', 'g#3', 'a3'], dom: 'a2', rytm: [1, 2, 4], takty: 3, ile: 5 }, NA38),
+          {
+            typ: 'buduj',
+            t: 'Fala przez dwie ręce',
+            klaw: ['e2', 'b4'],
+            kolejno: true,
+            zad: [
+              {
+                p: '{k:Am}. Lewa {n:A}, {n:E}, {n:A}, prawa {n:C}, {n:E}, {n:A}. Nie zatrzymuj się w środku.',
+                cel: ['a2', 'e3', 'a3', 'c4', 'e4', 'a4'],
+                pedal: true,
+                po: 'Tercja przyszła dopiero z prawą ręką. Bez niej nie było wiadomo, czy to moll.',
+              },
+              {
+                p: '{k:E}. Lewa {n:E}, {n:E}, {n:G#}, prawa {n:E}, {n:G#}, {n:B}.',
+                cel: ['e2', 'e3', 'g#3', 'e4', 'g#4', 'b4'],
+                pedal: true,
+                inne: { G: 'Tu jest {n:G#}, tercja {k:E}.' },
+                po: 'Tutaj tercję ma już lewa, więc od razu jest jasno i napięte.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Podaj dalej',
+              reka: 'RL',
+              R: 'r:3 c4^1:1 e4^2:1 a4^4:1 | b4^5:2 r:1 e4^1:1 g#4^2:1 b4^4:1 | c5^5:6',
+              L: `${A_L} | ${E_L} | ${A_L}`,
+              bpm: [44],
+              pedal: true,
+            },
+            NA38,
+          ),
+          Object.assign(
+            {
+              typ: 'nowe',
+              reka: 'RL',
+              pula: ['c4', 'e4', 'f4', 'g#4', 'a4', 'b4', 'c5', 'd5', 'e5'],
+              pulaL: ['e2', 'a2', 'd3', 'e3', 'f3', 'g#3', 'a3'],
+              klocki: [
+                { L: A_L, R: 'r:3 c4:1 e4:1 a4:1' },
+                { L: A_L, R: 'c5:2 r:1 e4:1 a4:1 c5:1' },
+                { L: A_L, R: 'e5:2 r:1 a4:1 c5:1 e5:1' },
+                { L: E_L, R: 'b4:2 r:1 e4:1 g#4:1 b4:1' },
+                { L: E_L, R: 'e5:2 r:1 g#4:1 b4:1 e5:1' },
+                { L: 'a2:1 d3:1 f3:1 r:3', R: 'd5:2 r:1 f4:1 a4:1 d5:1' },
+                { L: 'a2:1 d3:1 f3:1 r:3', R: 'a4:2 r:1 d5:1 a4:1 f4:1' },
+              ],
+              takty: 4,
+              ile: 4,
+              wsk: 'Fale, których nie ma w „Elizie”. Lewa zaczyna, prawa kończy.',
+            },
+            NA38,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Pierwsza połowa na dwie ręce',
+              reka: 'RL',
+              R: `${WST} | ${takty(TEM, 0, 3)} | c5^5:4`,
+              L: `r:2 | ${takty(TEM_L, 0, 3)} | ${KON_L}`,
+              bpm: [42],
+              pedal: [2, 3, 4],
+            },
+            PRZ,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Cały temat na dwie ręce',
+              reka: 'RL',
+              R: `${WST} | ${TEM} | ${KON}`,
+              L: `r:2 | ${TEM_L} | ${KON_L}`,
+              bpm: [44],
+              pedal: NOGA_T(1),
+              wsk: 'Na wahaniu pedał jest w górze. Wchodzi razem z lewą ręką.',
+            },
+            PRZ,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Finał: temat na dwie ręce w pulsie',
+              reka: 'RL',
+              tryb: 'puls',
+              R: `${WST} | ${TEM} | ${KON}`,
+              L: `r:2 | ${TEM_L} | ${KON_L}`,
+              bpm: [40, 56],
+              pedal: NOGA_T(1),
+              zespol: { drums: 'kolysanka', gtr: 'none', c: `- ${TEM_C} 1m` },
+            },
+            PRZ,
+          ),
+        ],
+      },
+      {
+        id: 'p35',
+        t: 'Jasny środek',
+        min: 15,
+        nowe: 'środek „Dla Elizy”: {k:C} i {k:G} w a-moll',
+        mysl: 'W środku na chwilę robi się jasno, a potem wraca temat. Dopiero po wyjściu z domu słychać, gdzie on jest.',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Druga strona „Elizy”',
+            p: [
+              'Po temacie melodia nagle prostuje się i śpiewa. To tylko sześć taktów, ale bez nich temat szybko by się znudził.',
+              'Na końcu {n:E} wędruje z ręki do ręki, coraz wyżej, aż zmienia się w to samo wahanie co na początku.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: JAS, L: JAS_L, pedal: true }, NA38),
+            graj: Object.assign(
+              { nuty: `${SRE} | ${TEM} | a4:6`, bas: `${SRE_L} | ${TEM_L} | ${A_L}`, bpm: 56, pedal: NOGA_S(0).concat(NOGA_T(6)), rowno: true },
+              NA38,
+            ),
+          },
+          {
+            typ: 'wiem',
+            t: 'Wyjść, żeby wrócić',
+            p: [
+              '{k:C} i {k:G} mają te same białe klawisze co a-moll, ale dom jest w {n:C} i robi się jasno. Trwa to dwa takty.',
+              'Potem {k:Am}, {k:E} i temat. Nie zmieniła się w nim ani jedna nuta, a brzmi jak powrót.',
+            ],
+            obraz: {
+              typ: 'nuty',
+              klucz: 'L',
+              grupy: [
+                ['C', ['c3', 'g3', 'c4']],
+                ['G', ['g2', 'g3', 'b3']],
+                ['Am', ['a2', 'e3', 'a3']],
+                ['E', ['e2', 'e3', 'e4']],
+              ],
+            },
+            graj: Object.assign({ nuty: `${JAS} | b4:6`, bas: `${JAS_L} | e2:1 e3:1 e4:1 r:3`, bpm: 50, pedal: true, rowno: true }, NA38),
+          },
+          {
+            typ: 'ucho',
+            pyt: 'Dokąd doszła muzyka?',
+            wsk: 'Każda zaczyna się w a-moll. Posłuchaj ostatniej fali.',
+            odp: ['Wróciła do domu', 'Została w jasnym'],
+            ile: 6,
+            przesun: [0, 2, -2],
+            proby: [
+              {
+                o: 0,
+                graj: Object.assign(
+                  {
+                    nuty: 'a4:2 r:1 c4:1 e4:1 a4:1 | b4:2 r:1 e4:1 g#4:1 b4:1 | a4:6',
+                    bas: `${A_L} | ${E_L} | ${A_L}`,
+                    bpm: 52,
+                    pedal: true,
+                    rowno: true,
+                  },
+                  NA38,
+                ),
+                po: '{k:Am}, {k:E}, {k:Am}. W ogóle nie wyszła z domu.',
+              },
+              {
+                o: 0,
+                graj: Object.assign(
+                  { nuty: `a4:6 | ${JAS.split(' | ').slice(0, 2).join(' | ')} | a4:6`, bas: `${A_L} | ${takty(JAS_L, 0, 2)} | ${A_L}`, bpm: 52, pedal: true, rowno: true },
+                  NA38,
+                ),
+                po: 'Wyszła na {k:C} i {k:G}, a potem wróciła.',
+              },
+              {
+                o: 1,
+                graj: Object.assign(
+                  { nuty: 'a4:6 | d5:3 f4:1 e5:1 d5:1 | c5:6', bas: `${A_L} | g2:1 g3:1 b3:1 r:3 | c3:1 g3:1 c4:1 r:3`, bpm: 52, pedal: true, rowno: true },
+                  NA38,
+                ),
+                po: '{k:G} zaprowadziło do {k:C} i tam zostało.',
+              },
+              {
+                o: 1,
+                graj: Object.assign(
+                  {
+                    nuty: 'c5:6 | b4:2 r:1 e4:1 g#4:1 b4:1 | d5:3 b4:1 d5:1 f5:1 | e5:6',
+                    bas: `${A_L} | ${E_L} | g2:1 g3:1 b3:1 r:3 | c3:1 g3:1 c4:1 r:3`,
+                    bpm: 52,
+                    pedal: true,
+                    rowno: true,
+                  },
+                  NA38,
+                ),
+                po: '{k:E} ciągnęło do domu, a muzyka skręciła na {k:C}.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Trzy kroki w dół',
+              reka: 'R',
+              R: `${JAS} | b4^3:6`,
+              L: `${JAS_L} | e2:1 e3:1 e4:1 r:3`,
+              bpm: [44],
+              pedal: true,
+              wsk: 'Trzy razy ten sam ruch, za każdym razem o krok niżej.',
+            },
+            NA38,
+          ),
+          {
+            typ: 'buduj',
+            t: 'Wyjdź i wróć',
+            klaw: ['e2', 'c4'],
+            kolejno: true,
+            zad: [
+              { p: 'Jasno: {k:C}. {n:C}, {n:G}, {n:C}.', cel: ['c3', 'g3', 'c4'], pedal: true, po: 'Palce 5, 2, 1, jak w {k:Am}.' },
+              {
+                p: '{k:G}: {n:G}, {n:G}, {n:B}.',
+                cel: ['g2', 'g3', 'b3'],
+                pedal: true,
+                po: '{k:G} ciągnie do {k:C}, ale tym razem nikt tam nie idzie.',
+              },
+              { p: 'Z powrotem: {k:Am}. {n:A}, {n:E}, {n:A}.', cel: ['a2', 'e3', 'a3'], pedal: true, po: 'Ciemniej, a bas zrobił tylko jeden krok.' },
+              {
+                p: 'I {k:E}: {n:E}, {n:E}, {n:G#}.',
+                cel: ['e2', 'e3', 'g#3'],
+                pedal: true,
+                inne: { G: '{n:G} zostało w {k:C}. Tu wraca {n:G#}.' },
+                po: '{n:G#} zamiast {n:G}. Jedna nuta zamyka jasne miejsce i otwiera drzwi do domu.',
+              },
+            ],
+          },
+          Object.assign(
+            {
+              typ: 'nowe',
+              reka: 'RL',
+              pula: ['e4', 'f4', 'g4', 'g#4', 'a4', 'b4', 'c5', 'd5', 'e5', 'f5', 'g5'],
+              pulaL: ['e2', 'g2', 'a2', 'c3', 'e3', 'g3', 'g#3', 'a3', 'b3', 'c4'],
+              klocki: [
+                { L: A_L, R: 'c5:3 e4:1 d5:1 c5:1' },
+                { L: A_L, R: 'a4:2 r:1 a4:1 b4:1 c5:1' },
+                { L: 'c3:1 g3:1 c4:1 r:3', R: 'e5:3 g4:1 f5:1 e5:1' },
+                { L: 'c3:1 g3:1 c4:1 r:3', R: 'g5:3 e5:1 f5:1 g5:1' },
+                { L: 'c3:1 g3:1 c4:1 r:3', R: 'c5:2 r:1 g4:1 c5:1 e5:1' },
+                { L: 'g2:1 g3:1 b3:1 r:3', R: 'd5:3 f4:1 e5:1 d5:1' },
+                { L: 'g2:1 g3:1 b3:1 r:3', R: 'b4:3 g4:1 c5:1 b4:1' },
+                { L: 'e2:1 e3:1 g#3:1 r:3', R: 'b4:3 e4:1 c5:1 b4:1' },
+                { L: 'e2:1 e3:1 g#3:1 r:3', R: 'b4:2 r:1 e4:1 g#4:1 b4:1' },
+              ],
+              takty: 4,
+              ile: 4,
+              wsk: 'Raz jasno, raz ciemno. Lewa mówi, gdzie jesteś.',
+            },
+            NA38,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Schody w górę',
+              reka: 'RL',
+              R: SCH,
+              L: SCH_L,
+              bpm: [36],
+              pedal: [0],
+              wsk: 'Lewa podaje, prawa niesie wyżej. Nuty z podpisem „lewa” stoją na górze, ale gra je lewa ręka.',
+            },
+            NA38,
+          ),
+          Object.assign(
+            { typ: 'gram', t: 'Środek na dwie ręce', reka: 'RL', R: `${SRE} | ${WAH} | a4^1:6`, L: `${SRE_L} | r:6 | ${A_L}`, bpm: [42], pedal: [0, 1, 2, 3, 7] },
+            NA38,
+          ),
+          Object.assign(
+            {
+              typ: 'solo',
+              t: 'Twoja kolej: wyjdź i wróć',
+              wsk: 'Walc, osiem taktów, dwa razy. Połowa jest jasna, połowa prowadzi do domu.',
+              c: 'b3 b7 b3 b7 1m b6 5_7 1m',
+              bpm: 104,
+              drums: 'walcrock',
+              gtr: 'pa',
+              klaw: ['e4', 'g5'],
+              pula: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'G#'],
+              plan: [
+                ['Wyjdź', 'Jasno. Opieraj się na {n:C}, {n:E} i {n:G}, idź w górę.'],
+                ['Wróć', 'Schodź. Na {k:E7} poszukaj {n:G#}, a potem {n:A} i cisza.'],
+              ],
+            },
+            NA3,
+          ),
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Finał: środek i powrót',
+              reka: 'RL',
+              tryb: 'puls',
+              R: `${SRE} | ${TEM} | a4^2:6`,
+              L: `${SRE_L} | ${TEM_L} | ${A_L}`,
+              bpm: [40, 56],
+              pedal: NOGA_S(0).concat(NOGA_T(6)),
+              czesci: [
+                [0, 'Jasny środek'],
+                [6, 'Powrót'],
+              ],
+              zespol: { drums: ['walc', 'kolysanka'], gtr: 'none', c: `${SRE_C} ${TEM_C} 1m` },
+            },
+            NA38,
+          ),
+        ],
+      },
+      {
+        id: 'pk6',
+        t: 'Koncert',
+        min: 7,
+        koncert: true,
+        nowe: 'cała pierwsza część, z powtórkami',
+        ekrany: [
+          {
+            typ: 'wiem',
+            t: 'Od pierwszej nuty do powrotu',
+            p: [
+              'Zaczynasz bez zespołu. Bas i bębny wchodzą dopiero przy powtórce tematu, na końcu dochodzi gitara.',
+              'Potem środek i powrót, dwa razy, tak jak w nutach. Na wahaniu wszyscy milkną i słychać tylko Ciebie.',
+            ],
+            obraz: Object.assign({ typ: 'karta', R: `${WST} | ${takty(TEM, 0, 3)}`, L: `r:2 | ${takty(TEM_L, 0, 3)}`, pedal: [2, 3] }, PRZ),
+          },
+          Object.assign(
+            {
+              typ: 'gram',
+              t: 'Dla Elizy',
+              reka: 'RL',
+              tryb: 'puls',
+              koncert: 'stadion',
+              R: [WST, TEM, DALEJ, TEM, DO_S, SRE, TEM, DO_S, SRE, TEM, KON].join(' | '),
+              L: ['r:2', TEM_L, A_L, TEM_L, A_L, SRE_L, TEM_L, A_L, SRE_L, TEM_L, KON_L].join(' | '),
+              bpm: [40, 56],
+              pedal: [NOGA_T(1), 8, NOGA_T(9), 16, NOGA_S(17), NOGA_T(23), 30, NOGA_S(31), NOGA_T(37)].flat(),
+              czesci: [
+                [0, 'Temat'],
+                [9, 'Z zespołem'],
+                [17, 'Jasny środek'],
+                [23, 'Powrót'],
+                [31, 'Jeszcze raz środek'],
+                [37, 'Ostatni powrót'],
+              ],
+              zespol: {
+                drums: ['walc', 'kolysanka', 'walc', 'kolysanka', 'walcrock', 'walcrock'],
+                gtr: ['none', 'none', 'none', 'arp', 'ring', 'ring'],
+                c: [razy(9, '-').replace(/ \|/g, ''), TEM_C, '1m', SRE_C, TEM_C, '1m', SRE_C, TEM_C, '1m'].join(' '),
+              },
+            },
+            PRZ,
+          ),
+        ],
+      },
+    ],
+  );
+})((globalThis.Pryma = globalThis.Pryma || {}));
+
+</script>
 <script data-module="31-gitara-1.js">
 /* ============================================================================
    Pryma / linia gitary, rozdział 1. Same dane, format opisuje 32-stacje.
@@ -18610,7 +19847,16 @@ body {
            gitara:      fraza albo frazy[] z P.FRAZY (paczka może mieć własne), tu?
                         we frazie: kostka 'dol' | 'zmiana' (znaki pod tabem), bas: true (bas gra riff razem z graczem,
                         więc milknie w tych samych dziurach, a gitara zespołu się nie odzywa)
+           metrum, przedtakt: [3,4] albo [3,8] i szesnastki przed pierwszym „raz”. Przedtakt to osobny takt od zera,
+                        ostatni takt może być o niego krótszy. To samo w obrazie, w `graj`, w `nowe` i w `solo`
+           pedal:       true albo numery taktów, w których nuty zbiera noga: linia pod nutami i wynik z pedału.
+                        W `graj` też 'zlane': noga nie puszcza ani razu
+           w zespole na trzy bębny z P.Band.TRZY, gtr 'pa' (akord na „dwa” i „trzy”), a '-' w c to takt bez akordu
+           w partii R znak < przed nutą: gra ją lewa ręka
      nowe  pianino:     losowe takty: reka, pula[], pulaL?, rytm[], takty, ile, puls?, dom?
+           klocki[]     zamiast wzorów: gotowe takty {L, R} albo {L, x: nuty prawej na „raz”}, a karta składa z nich nowy ciąg
+                        (dla reka L samo {L}).
+                        Zaczyna i kończy zwykle na pierwszym
      mapa  gitara:      losowe karty: okno [próg, próg], struny?, pula[], wazne?, karty[], ile
      solo  „Twoja kolej”, jedyny ekran, na którym nie ma złej odpowiedzi: zespół gra i nie staje.
            t, wsk?, c, bpm, drums, gtr?, keys?, okno i struny? (gitara) albo klaw (pianino), pula[] nazw nut, rundy?
@@ -18622,8 +19868,9 @@ body {
            rady[]       po jednym krótkim zadaniu na rundę
            echo         powtórz dokładnie to, co było słychać; frazy losują się z puli i tylko tu wiadomo, co jest dobrze
 
-   Próba: {id, t, min, nowe, proba: true, z: [numery rozdziałów], solo?}, bez ekranów. Cztery ekrany układa 37-wraca
-   ze starych stacji i z rekordów, a `solo` to dane ostatniego.
+   Próba: {id, t, min, nowe, proba: true, z: [numery rozdziałów], solo?, stroje?}, bez ekranów. Cztery ekrany układa
+   37-wraca ze starych stacji i z rekordów, a `solo` to dane ostatniego. stroje: [{ze, co, ...}], stare kawałki
+   rozpisane od nowa: `ze` to id stacji, `co` tytuł jej ekranu, reszta to pola, które się zmieniają.
    Ten sam format mają stacje z paczek.
    ========================================================================== */
 (function (P) {
@@ -18652,10 +19899,11 @@ body {
       e.typ,
       e.t || e.fraza || (e.frazy || []).join('+') || e.pyt || [e.reka, e.okno, e.rytm, e.pula, e.pulaL].filter(Boolean).join(' '),
     ].join(' ');
-  /* tempa, długość i tytuł ekranu „gram”. Składanie fraz jest drogie, a ekran się nie zmienia, więc liczy się raz */
+  /* tempa, długość i tytuł ekranu „gram”; takty liczone tak, jakby każdy był na cztery, bo pytanie jest o czas.
+     Składanie fraz jest drogie, a ekran się nie zmienia, więc liczy się raz */
   const SKROT = new WeakMap();
   function skrot(l, s, e) {
-    if (l === 'pianino') return { bpm: e.bpm, takty: (e.R || e.L).split('|').length, t: e.t };
+    if (l === 'pianino') return { bpm: e.bpm, takty: ((e.R || e.L).split('|').length * P.metrum(e).takt) / 16, t: e.t };
     if (!SKROT.has(e)) {
       const z = P.Frazy.zloz(e, s.frazy);
       SKROT.set(e, { bpm: z.bpm, takty: z.takty.length, t: e.t || z.F[0].t });
@@ -18910,6 +20158,16 @@ body {
     }
     return out;
   }
+  /* na trzy taktów jest tak mało, że każdy da się wypisać; ostatni kończy się nutą, na której można stanąć */
+  const NA_TRZY = {
+    12: ['12', '8 4', '4 8', '4 4 4', '4 2 2 4', '2 2 4 4', '4 4 2 2', '2 2 8', '6 2 4', '2 2 2 2 4', '1 1 1 1 4 4', '4 1 1 1 1 4'],
+    6: ['6', '4 2', '2 4', '2 2 2', '2 1 1 2', '1 1 2 2', '2 2 1 1', '1 1 4', '1 1 1 1 2', '1 1 1 1 1 1'],
+  };
+  function rytmNaTrzy(wart, rng, ostatni, takt) {
+    const K = NA_TRZY[takt].map(x => x.split(' ').map(Number)).filter(r => r.every(d => wart.includes(d))),
+      konce = K.filter(r => r[r.length - 1] >= takt / 3);
+    return los(ostatni && konce.length ? konce : K, r => (r.length === 1 ? 0.6 : 1), rng);
+  }
   /* szesnastki idą krokami: gama albo zakręt, nigdy skok */
   const BIEGI = [
     [1, 2, 3],
@@ -18951,13 +20209,50 @@ body {
     }
     return seq.map(i => L[i]);
   }
-  /* o: {reka, pula, pulaL, rytm, takty, dom, razem}; w(reka, nuta) to waga, byly to zbiór zagranych kart */
+  /* ciąg klocków: pierwszy i ostatni zwykle u siebie, środek losowy, nigdy dwa razy to samo pod rząd.
+     Prawa z pola x: na „raz” nuta akordu najbliżej poprzedniej, dalej sąsiedzi z puli.
+     Numery palców zostają w kawałkach, na kartach ich nie ma */
+  function ulozKlocki(o, takty, takt, w, rng) {
+    const K = [],
+      goly = x => x.replace(/\^\d/g, '');
+    for (let b = 0; b < takty; b++) {
+      const u = (!b || b === takty - 1) && rng() < 0.7 && K[b - 1] !== o.klocki[0];
+      K.push(
+        u
+          ? o.klocki[0]
+          : los(
+              o.klocki.filter(k => k !== K[b - 1]),
+              () => 1,
+              rng,
+            ),
+      );
+    }
+    const lewa = K.map(k => goly(k.L)).join(' | ');
+    if (o.reka === 'L') return { reka: 'L', L: lewa };
+    const L = o.pula.map(midi);
+    let a = null;
+    const R = K.map((k, b) => {
+      if (k.R) return goly(k.R);
+      return rytmNaTrzy(o.rytm, rng, b === takty - 1, takt)
+        .map((d, i) => {
+          const M = i ? o.pula.filter(x => x !== a && Math.abs(L.indexOf(midi(x)) - L.indexOf(midi(a))) < 3) : k.x;
+          a = los(M, x => w('R', x) * (a ? 1 / (2 + Math.abs(midi(x) - midi(a))) : 1), rng);
+          return a + ':' + d;
+        })
+        .join(' ');
+    });
+    return { reka: 'RL', R: R.join(' | '), L: lewa };
+  }
+  /* o: {reka, pula, pulaL, rytm, takty, dom, razem, metrum, klocki}; w(reka, nuta) to waga, byly to zbiór zagranych kart */
   function karta(o, rng = Math.random, w = () => 1, byly = new Set()) {
-    const takty = o.takty || 2,
+    const { takt } = P.metrum(o),
+      trzy = takt !== 16,
+      takty = o.takty || 2,
       dom = o.dom || (o.pula.includes('a4') ? 'a4' : o.pula.includes('a2') ? 'a2' : o.pula[0]);
     let out = null;
     for (let proba = 0; proba < 80; proba++) {
-      if (o.reka === 'RL') {
+      if (o.klocki) out = ulozKlocki(o, takty, takt, w, rng);
+      else if (o.reka === 'RL') {
         const R = [],
           L = [],
           pl = o.pulaL,
@@ -18998,22 +20293,26 @@ body {
         });
         out = { reka: 'RL', R: R.join(' | '), L: L.join(' | ') };
       } else {
-        const rt = Array.from({ length: takty }, (_, b) => rytm(o.rytm, rng, b === takty - 1)),
+        const rt = Array.from({ length: takty }, (_, b) =>
+            trzy ? rytmNaTrzy(o.rytm, rng, b === takty - 1, takt) : rytm(o.rytm, rng, b === takty - 1),
+          ),
           n = rt.reduce((a, r) => a + r.length, 0),
-          mel = melodia(n, o.pula, dom, x => w(o.reka, x), rng, rt.flat()),
+          mel = melodia(n, o.pula, dom, x => w(o.reka, x), rng, takt === 6 ? [] : rt.flat()),
           txt = rt.map(r => r.map(d => mel.shift() + ':' + d).join(' ')).join(' | ');
         /* nowa wartość rytmiczna ma być w karcie: bez ósemek nie ćwiczy się ósemek */
         if (o.rytm.includes(2) && !/:2\b/.test(txt)) continue;
-        if (o.rytm.includes(6) && !/:6\b/.test(txt)) continue;
+        if (o.rytm.includes(6) && takt > 6 && !/:6\b/.test(txt)) continue;
         if (o.rytm.includes(1) && !/:1\b/.test(txt)) continue;
         if (o.rytm.includes(3) && !/:6 \S+:6 /.test(txt)) continue;
         if (o.rytm.includes(16) && !/:16/.test(txt) && rng() < 0.5) continue;
-        if (n < (o.rytm.includes(4) ? 3 : 2) * takty - 1) continue;
+        if (n < (trzy ? 2 * takty : (o.rytm.includes(4) ? 3 : 2) * takty - 1)) continue;
         out = { reka: o.reka, [o.reka]: txt };
       }
       const uzyte = new Set(((out.R || '') + ' ' + (o.reka === 'RL' ? '' : out.L || '')).match(/[a-g][^\s:]*(?=:)/g)),
         id = [out.R || '', out.L || ''].join('/').replace(/\s+/g, '');
       out.id = id;
+      if (o.metrum) out.metrum = o.metrum;
+      if (o.pedal) out.pedal = o.pedal;
       if (uzyte.size >= Math.min(3, o.pula.length) && !byly.has(id)) return out;
     }
     return out;
@@ -19033,7 +20332,7 @@ body {
       const n = e.niespodzianka;
       if (!n) return { R: e.R, L: e.L, nowe: null };
       const reka = e.reka === 'L' ? 'L' : 'R',
-        k = P.Takty.nowa(Object.assign({ reka }, n)),
+        k = P.Takty.nowa(Object.assign({ reka, metrum: e.metrum }, n)),
         wloz = (txt, x) => {
           const b = txt.split('|').map(q => q.trim());
           return b
@@ -19042,7 +20341,7 @@ body {
             .concat(b.slice(n.po))
             .join(' | ');
         },
-        pauzy = Array.from({ length: n.takty }, () => 'r:16').join(' | ');
+        pauzy = Array.from({ length: n.takty }, () => 'r:' + P.metrum(e).takt).join(' | ');
       return {
         R: e.R && wloz(e.R, reka === 'R' ? k.R : n.R || pauzy),
         L: e.L && wloz(e.L, reka === 'L' ? k.L : n.L || pauzy),
@@ -19219,15 +20518,38 @@ body {
   /* ---------------------------------------------------------------- sprawdzian stacji */
   const KLAW = /^[a-g](b|#)?[0-8]$/,
     NAZWA = /^[A-G](b|#)?$/;
-  function sprawdzNuty(txt, E, at) {
+  /* w czym stoi ekran albo dźwięk; złe metrum psuje wszystko dalej, więc zostaje wtedy 4/4 */
+  function sprawdzMetrum(o, E, at) {
+    if (o.metrum && !P.METRA.some(m => m.join() === [].concat(o.metrum).join())) {
+      E.push(`${at}.metrum: jedno z ${P.METRA.map(m => m.join('/')).join(', ')}`);
+      return P.metrum({});
+    }
+    const G = P.metrum(o);
+    if (!(Number.isInteger(G.przedtakt) && G.przedtakt >= 0 && G.przedtakt < G.takt)) {
+      E.push(`${at}.przedtakt: szesnastki przed pierwszym „raz”, mniej niż cały takt`);
+      G.przedtakt = 0;
+    }
+    return G;
+  }
+  function sprawdzPedal(o, E, at, ile) {
+    const p = o.pedal;
+    if (p == null || p === true || (p === 'zlane' && at.endsWith('graj'))) return;
+    if (!Array.isArray(p) || !p.length || !p.every(i => Number.isInteger(i) && i >= (o.przedtakt ? 1 : 0) && i < ile))
+      E.push(`${at}.pedal: true albo numery taktów od zera`);
+  }
+  const ileTaktow = o => (o.R || o.L || o.nuty || o.bas || '').split('|').length;
+  function sprawdzNuty(txt, E, at, G = P.metrum({})) {
     try {
-      P.SheetTools.parse(txt, 16);
-      txt.split('|').forEach((b, i) => {
+      P.SheetTools.parse(txt, G.takt);
+      const T1 = txt.split('|');
+      T1.forEach((b, i) => {
         const sum = b
           .trim()
           .split(/\s+/)
           .reduce((a, x) => a + +x.split(':')[1], 0);
-        if (Math.abs(sum - 16) > 0.01) E.push(`${at}: takt ${i + 1} ma ${sum} szesnastek zamiast 16`);
+        const ma = !i && G.przedtakt ? G.przedtakt : G.takt,
+          reszta = i && i === T1.length - 1 ? G.takt - G.przedtakt : ma; // ostatni takt oddaje to, co wziął przedtakt
+        if (Math.abs(sum - ma) > 0.01 && Math.abs(sum - reszta) > 0.01) E.push(`${at}: takt ${i + 1} ma ${sum} szesnastek zamiast ${ma}`);
         b.trim()
           .split(/\s+/)
           .forEach(x => P.staffTools.DUR[+x.split(':')[1]] || E.push(`${at}: „${x}” nie ma jednego znaku`));
@@ -19262,15 +20584,26 @@ body {
       else (f.ruchy || []).forEach(r => g.ruchy.some(x => x.id === r) || E.push(`${at}.ruchy: ${f.kto} nie ma ruchu „${r}”`));
     }
   }
+  /* walc na trzy, rock na cztery: na odwrót wzór bębnów nie mieści się w takcie */
+  function sprawdzBebny(o, G, E, at) {
+    const trzy = G.takt !== 16;
+    []
+      .concat(o.drums || [])
+      .filter(d => d !== 'cisza')
+      .forEach(d => P.Band.TRZY.includes(d) === trzy || E.push(`${at}.drums: ${d} nie gra w ${G.time.join('/')}`));
+  }
   /* pole `graj`: co ma zabrzmieć */
   function sprawdzGraj(g, E, at, frazy, ton) {
     if (!g || typeof g !== 'object') return E.push(at + ': brakuje dźwięku');
-    if (g.nuty) sprawdzNuty(g.nuty, E, at + '.nuty');
-    if (g.bas) sprawdzNuty(g.bas, E, at + '.bas');
+    const G = sprawdzMetrum(g, E, at);
+    if (g.nuty) sprawdzNuty(g.nuty, E, at + '.nuty', G);
+    if (g.bas) sprawdzNuty(g.bas, E, at + '.bas', G);
+    sprawdzPedal(g, E, at, ileTaktow(g));
+    sprawdzBebny(g, G, E, at);
     if (g.ksztalt && !P.Ksztalty.D[g.ksztalt]) E.push(at + '.ksztalt: nie ma kształtu ' + g.ksztalt);
     if (g.c)
       try {
-        P.Band.chordsOf(g.c);
+        P.Band.chordsOf(g.c.replace(/-/g, ''));
       } catch (e) {
         E.push(at + '.c: akordy jako stopnie, np. 1m b6 b7');
       }
@@ -19303,27 +20636,64 @@ body {
     if (st.ton && !NAZWA.test(st.ton.dom || 'A')) return E.concat(st.id + '.ton.dom: nazwa nuty, np. "E"');
     Object.entries(st.frazy || {}).forEach(([k, f]) => sprawdzFraze(f, E, st.id + '.frazy.' + k, st.ton));
     const solo = (e, at) => P.Solo.sprawdz(e, linia, frazy, domPc(st.ton), (co, m) => zle(at + co, m));
+    const pulaOk = (L, at) =>
+      (Array.isArray(L) && L.length > 1 && L.every(x => typeof x === 'string' && nutyZ(x).every(n => KLAW.test(n)))) ||
+      zle(at, 'co najmniej dwa klawisze, np. ["a4","b4"]');
+    /* kawałek na pianino, także przebrany w próbie */
+    function gramP(e, at) {
+      if (!['R', 'L', 'RL'].includes(e.reka)) return zle(at + '.reka', 'R, L albo RL');
+      const G = sprawdzMetrum(e, E, at),
+        ile = ileTaktow(e);
+      [...e.reka].forEach(k => (e[k] ? sprawdzNuty(e[k], E, at + '.' + k, G) : zle(at, 'brakuje partii ' + k)));
+      if (e.R && e.L && e.R.split('|').length !== e.L.split('|').length) zle(at, 'ręce mają różną liczbę taktów');
+      if (e.tryb && e.tryb !== 'puls') zle(at + '.tryb', 'tylko „puls” albo nic');
+      if (e.niespodzianka) pulaOk(e.niespodzianka.pula, at + '.niespodzianka.pula');
+      sprawdzPedal(e, E, at, ile);
+      const z = e.zespol || {};
+      if (e.tryb === 'puls') sprawdzBebny({ drums: z.drums || 'rock' }, G, E, at + '.zespol');
+      if (z.c && (G.przedtakt || z.c.includes('-')) && z.c.trim().split(/\s+/).length !== ile)
+        zle(at + '.zespol.c', `akordów ma być tyle co taktów, razem z przedtaktem: ${ile}`);
+      if (Array.isArray(z.drums) && z.drums.length !== (z.czesci || e.czesci || []).length)
+        zle(at + '.zespol.drums', 'lista bębnów ma mieć tyle pozycji, ile jest części');
+      if (z.riff) {
+        const brak = z.riff.filter(id => id !== '-' && !P.FRAZY[id]),
+          n = z.riff.reduce(
+            (a, id) => a + (id === '-' || !P.FRAZY[id] ? 1 : Math.round(P.Phrase.parse(P.FRAZY[id].x).total / 16)),
+            0,
+          );
+        brak.forEach(id => zle(at + '.zespol.riff', 'nie ma frazy ' + id));
+        if (n !== ile) zle(at + '.zespol.riff', `gitara ma ${n} taktów, a klawisze ${ile}`);
+        if (G.takt !== 16) zle(at + '.zespol.riff', 'riff gitary jest tylko na cztery');
+      }
+    }
     if (st.proba) {
       if (!Array.isArray(st.z) || !st.z.length || !st.z.every(n => Linia.rozdzial(linia, n)))
         zle(st.id + '.z', 'numery rozdziałów, z których bierze próba, np. [3,4,5]');
       if (st.ekrany && st.ekrany.length) zle(st.id + '.ekrany', 'próba układa się sama, bez ekranów');
       else if (!P.Wraca.starczy(linia, st)) zle(st.id + '.z', 'w tych rozdziałach przed próbą nie ma dwóch krótkich fraz do zagrania');
       if (st.solo) solo(Object.assign({ t: 'Twoja kolej' }, st.solo), st.id + '.solo');
+      (st.stroje || []).forEach((q, i) => {
+        const at = `${st.id}.stroje[${i}]`,
+          e = P.Wraca.stroj(linia, q);
+        if (!e) return zle(at, `na stacji ${q.ze} nie ma ekranu „${q.co}”`);
+        if (!q.wsk) zle(at + '.wsk', 'jedno zdanie o tym, co się zmieniło');
+        gramP(e, at);
+      });
       return E;
     }
     if (!Array.isArray(st.ekrany) || !st.ekrany.length || st.ekrany.length > 14) return E.concat(st.id + '.ekrany: 1 do 14 ekranów');
     st.ekrany.forEach((e, i) => {
       const at = `${st.id}.ekrany[${i}]`,
-        pulaP = (L, k) =>
-          (Array.isArray(L) && L.length > 1 && L.every(x => typeof x === 'string' && nutyZ(x).every(n => KLAW.test(n)))) ||
-          zle(at + '.' + k, 'co najmniej dwa klawisze, np. ["a4","b4"]');
+        pulaP = (L, k) => pulaOk(L, at + '.' + k);
       if (!e || typeof e !== 'object') return zle(at, 'pusty ekran');
       if (e.typ === 'wiem') {
         if (!e.t || !Array.isArray(e.p) || !e.p.length || e.p.length > 2) zle(at, 'tytuł i jeden albo dwa akapity');
         (e.p || []).forEach((x, j) => x.length > 260 && zle(`${at}.p[${j}]`, 'za długie, najwyżej 260 znaków'));
         const o = e.obraz || {};
         if (!['karta', 'nuty', 'rytm', 'gryf', 'tab'].includes(o.typ)) zle(at + '.obraz.typ', 'karta, nuty, rytm, gryf albo tab');
-        ['R', 'L'].forEach(k => o[k] && sprawdzNuty(o[k], E, at + '.obraz.' + k));
+        const G = sprawdzMetrum(o, E, at + '.obraz');
+        ['R', 'L'].forEach(k => o[k] && sprawdzNuty(o[k], E, at + '.obraz.' + k, G));
+        if (o.R || o.L) sprawdzPedal(o, E, at + '.obraz', ileTaktow(o));
         if (o.typ === 'tab') (o.frazy || []).forEach(id => frazy[id] || zle(at + '.obraz.frazy', 'nie ma frazy ' + id));
         if (o.ksztalt && !P.Ksztalty.D[o.ksztalt]) zle(at + '.obraz.ksztalt', 'nie ma kształtu ' + o.ksztalt);
         if (e.graj) sprawdzGraj(e.graj, E, at + '.graj', frazy, st.ton);
@@ -19363,33 +20733,29 @@ body {
               zle(`${w}.cel[${k}]`, 'nie ma tej nuty w oknie');
           });
         });
-      } else if (e.typ === 'gram' && linia === 'pianino') {
-        if (!['R', 'L', 'RL'].includes(e.reka)) return zle(at + '.reka', 'R, L albo RL');
-        [...e.reka].forEach(k => (e[k] ? sprawdzNuty(e[k], E, at + '.' + k) : zle(at, 'brakuje partii ' + k)));
-        if (e.R && e.L && e.R.split('|').length !== e.L.split('|').length) zle(at, 'ręce mają różną liczbę taktów');
-        if (e.tryb && e.tryb !== 'puls') zle(at + '.tryb', 'tylko „puls” albo nic');
-        if (e.niespodzianka) pulaP(e.niespodzianka.pula, 'niespodzianka.pula');
-        if (e.zespol && Array.isArray(e.zespol.drums) && e.zespol.drums.length !== (e.zespol.czesci || e.czesci || []).length)
-          zle(at + '.zespol.drums', 'lista bębnów ma mieć tyle pozycji, ile jest części');
-        if (e.zespol && e.zespol.riff) {
-          const brak = e.zespol.riff.filter(id => id !== '-' && !P.FRAZY[id]),
-            ile = e.zespol.riff.reduce(
-              (a, id) => a + (id === '-' || !P.FRAZY[id] ? 1 : Math.round(P.Phrase.parse(P.FRAZY[id].x).total / 16)),
-              0,
-            ),
-            takty = (e.R || e.L).split('|').length;
-          brak.forEach(id => zle(at + '.zespol.riff', 'nie ma frazy ' + id));
-          if (ile !== takty) zle(at + '.zespol.riff', `gitara ma ${ile} taktów, a klawisze ${takty}`);
-        }
-      } else if (e.typ === 'gram') {
+      } else if (e.typ === 'gram' && linia === 'pianino') gramP(e, at);
+      else if (e.typ === 'gram') {
         (e.frazy || [e.fraza]).forEach(id => sprawdzFraze(frazy[id], E, at + '.' + id, st.ton));
       } else if (e.typ === 'nowe') {
         if (linia !== 'pianino') return zle(at, 'losowe takty są tylko na linii pianina');
         if (!['R', 'L', 'RL'].includes(e.reka)) return zle(at + '.reka', 'R, L albo RL');
         pulaP(e.pula, 'pula');
         if (e.reka === 'RL') pulaP(e.pulaL, 'pulaL');
-        if (!Array.isArray(e.rytm) || !e.rytm.every(d => [1, 2, 3, 4, 6, 8, 16].includes(d)))
-          zle(at + '.rytm', 'wartości z 1, 2, 3, 4, 6, 8, 16');
+        const G = sprawdzMetrum(e, E, at),
+          wart = { 16: [1, 2, 3, 4, 6, 8, 16], 12: [1, 2, 4, 6, 8, 12], 6: [1, 2, 4, 6] }[G.takt];
+        if (e.przedtakt) zle(at + '.przedtakt', 'losowe takty zaczynają się na „raz”');
+        if ((!e.klocki || e.rytm) && (!Array.isArray(e.rytm) || !e.rytm.every(d => wart.includes(d))))
+          zle(at + '.rytm', 'wartości z ' + wart.join(', '));
+        if (e.klocki) {
+          if (e.reka === 'R' || e.klocki.length < 4) return zle(at + '.klocki', 'co najmniej cztery, na lewą albo na obie ręce');
+          e.klocki.forEach((k, j) => {
+            const w = `${at}.klocki[${j}]`;
+            sprawdzNuty(k.L || '', E, w + '.L', G);
+            if (k.R) sprawdzNuty(k.R, E, w + '.R', G);
+            else if (e.reka === 'RL' && (!e.rytm || !Array.isArray(k.x) || !k.x.length || !k.x.every(n => (e.pula || []).includes(n))))
+              zle(w + '.x', 'nuty z puli, od których prawa zaczyna takt');
+          });
+        } else if (e.reka === 'RL' && G.takt !== 16) zle(at + '.klocki', 'na trzy obie ręce składają się z klocków');
         if (!(e.ile >= 3 && e.ile <= 12)) zle(at + '.ile', '3 do 12 kart');
       } else if (e.typ === 'mapa') {
         if (linia !== 'gitara') return zle(at, 'mapa gryfu jest tylko na linii gitary');
@@ -19694,9 +21060,58 @@ body {
       bpm: 62,
       sound: 'piano',
       ref: 'WoO 59',
-      R: 'e5^5:1 d#5^4:1 | e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1 | a4^1:2 r:1 c4:1 e4:1 a4:1 | b4:2 r:1 e4:1 g#4:1 b4:1 | c5:2 r:1 e4:1 e5:1 d#5:1 | e5:1 d#5:1 e5:1 b4:1 d5:1 c5:1 | a4:2 r:1 c4:1 e4:1 a4:1 | b4:2 r:1 e4:1 c5:1 b4:1 | a4:4',
-      L: 'r:2 | r:4 r:2 | a2:1 e3:1 a3:1 r:3 | e2:1 e3:1 g#3:1 r:3 | a2:1 e3:1 a3:1 r:3 | r:4 r:2 | a2:1 e3:1 a3:1 r:3 | e2:1 e3:1 g#3:1 r:3 | a2:1 e3:1 a3:1 r:1',
-      gOct: 0,
+      note: 'Cała pierwsza część, bez powtórek. W środku lewa ręka wchodzi na górną pięciolinię, do prawej.',
+      R: [
+        'e5^5:1 d#5^4:1',
+        'e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1',
+        'a4^1:2 r:1 c4^1:1 e4^2:1 a4^4:1',
+        'b4^5:2 r:1 e4^1:1 g#4^2:1 b4^4:1',
+        'c5^5:2 r:1 e4^1:1 e5^5:1 d#5^4:1',
+        'e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1',
+        'a4^1:2 r:1 c4^1:1 e4^2:1 a4^4:1',
+        'b4^5:2 r:1 e4^1:1 c5^4:1 b4^3:1',
+        'a4^2:2 r:1 b4^1:1 c5^2:1 d5^3:1',
+        'e5^4:3 g4^1:1 f5^5:1 e5^4:1',
+        'd5^4:3 f4^1:1 e5^5:1 d5^4:1',
+        'c5^4:3 e4^1:1 d5^5:1 c5^4:1',
+        'b4^3:2 r:1 e4^1:1 e5^5:1 r:1',
+        'r:1 e5^1:1 e6^5:1 r:1 r:1 d#5^4:1',
+        'e5^5:2 r:1 d#5^4:1 e5^5:1 d#5^4:1',
+        'e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1',
+        'a4^1:2 r:1 c4^1:1 e4^2:1 a4^4:1',
+        'b4^5:2 r:1 e4^1:1 g#4^2:1 b4^4:1',
+        'c5^5:2 r:1 e4^1:1 e5^5:1 d#5^4:1',
+        'e5:1 d#5:1 e5:1 b4^2:1 d5^4:1 c5^3:1',
+        'a4^1:2 r:1 c4^1:1 e4^2:1 a4^4:1',
+        'b4^5:2 r:1 e4^1:1 c5^4:1 b4^3:1',
+        'a4^2:4',
+      ].join(' | '),
+      L: [
+        'r:2',
+        'r:6',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'e2^5:1 e3^2:1 g#3^1:1 r:3',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'r:6',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'e2^5:1 e3^2:1 g#3^1:1 r:3',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'c3^5:1 g3^2:1 c4^1:1 r:3',
+        'g2^5:1 g3^2:1 b3^1:1 r:3',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'e2^5:1 e3^5:1 <e4^1:1 r:2 <e4^5:1',
+        '<e5^1:1 r:2 <d#5^3:1 <e5^2:1 r:1',
+        'r:1 <d#5^3:1 <e5^2:1 r:3',
+        'r:6',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'e2^5:1 e3^2:1 g#3^1:1 r:3',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'r:6',
+        'a2^5:1 e3^2:1 a3^1:1 r:3',
+        'e2^5:1 e3^2:1 g#3^1:1 r:3',
+        'a2^5:1 e3^2:1 a3^1:1 r:1',
+      ].join(' | '),
+      gOct: -12,
       why: 'Zero popisu, sam pomysł: jeden półton tam i z powrotem, {n:E} i {n:D#}. Reszta to dwa akordy, {k:Am} i {n:E}, dom i napięcie. Ręce prawie nigdy nie grają naraz.',
       gtr: 'Hak z dwóch sąsiednich progów. Weź swój ulubiony dźwięk, pobujaj nim o próg w dół i już brzmi jak początek czegoś.',
     },
@@ -19926,37 +21341,71 @@ body {
       if (drums === 'stop') return null; // kawałek sam kończy się uderzeniem
       return c.root === dom().root ? c : dom();
     };
-  /* akordy na kolejne takty ze stopni, np. '1m b6 b7 1m' */
+  /* akordy na kolejne takty ze stopni, np. '1m b6 b7 1m'; '-' to takt bez akordu */
   const akordy = (c, przesun = 0) =>
-    B.chordsOf(c).map(([d, q]) => {
-      const lof = P.Ton.lof + T.degLof(d);
-      return P.Chord.chord(przesun ? T.PC_FLAT[T.mod(T.lofToPc(lof) + przesun, 12)] : lof, q);
-    });
+    c
+      .trim()
+      .split(/\s+/)
+      .map(x => {
+        if (x === '-') return null;
+        const [d, q] = B.chordsOf(x)[0],
+          lof = P.Ton.lof + T.degLof(d);
+        return P.Chord.chord(przesun ? T.PC_FLAT[T.mod(T.lofToPc(lof) + przesun, 12)] : lof, q);
+      });
+  /* takty, w których gra noga: true to wszystkie poza przedtaktem, lista to numery taktów */
+  const podNoga = (pedal, i, pick) => !!pedal && (Array.isArray(pedal) ? pedal.includes(i) : i > (pick ? 0 : -1));
+  /* jak długo naprawdę słychać nutę, która zaczyna się w takcie i: pod nogą aż do następnego „raz”.
+     zlane: noga nie puszcza ani razu, więc wszystkie akordy leżą na sobie */
+  function wybrzmiewa(o, M, x, n) {
+    if (o.pedal === 'zlane') return Math.max(n.d, Math.min(M.full - x.t, 40));
+    return podNoga(o.pedal, x.bar, M.pick) ? Math.max(n.d, M.barStart(x.bar + 1) - x.t) : n.d;
+  }
+  /* co zrobiła noga w jednym takcie. U: uderzenia {t, bar, at} po kolei, Z: ruchy pedału {on, at}, oba w sekundach.
+     Między ostatnią nutą starego taktu a drugą nutą nowego pedał ma pójść w górę i wrócić na dół.
+     -> 'czysto' | 'zlane' | 'brak', a gdy taktu jeszcze nie słychać, null */
+  const LUZ = 0.12;
+  function noga(U, Z, takt, pedal, pick) {
+    const K = U.filter(u => u.bar === takt);
+    if (!K.length) return null;
+    const do_ = (K[1] ? K[1].at : K[0].at + 0.6) + LUZ,
+      przed = U.filter(u => u.at < K[0].at).pop(),
+      dol = Z.filter(z => z.at <= do_).pop();
+    if (podNoga(pedal, takt - 1, pick) && !Z.some(z => !z.on && z.at > (przed ? przed.at : -1) && z.at <= do_) && dol && dol.on) return 'zlane';
+    return dol && dol.on ? 'czysto' : 'brak';
+  }
 
-  /* o: {R, L, bpm, drums, cicho: ręka grana ciszej, bas: lewa ręka na basie, lead, loop, ktoreGra(hand) -> bool,
+  /* o: {R, L, bpm, drums, cicho: ręka grana ciszej, rowno: obie ręce tak samo głośno, bas: lewa ręka na basie, lead, loop, ktoreGra(hand) -> bool,
      c: akordy zespołu na takty, wtedy grają też bas i gitara (gtr, keys), przesun: półtony,
      riff: frazy z P.FRAZY, które gitara zespołu gra takt po takcie zamiast akordów ('-' to takt akordów),
      czesci: takty, od których zaczyna się nowa część (drums, gtr i keys mogą być wtedy listą na części), koda: na koniec wspólne uderzenie zespołu,
      stop: tym uderzeniem jest ostatni takt,
+     metrum i przedtakt: jak w P.metrum, przedtakt to osobny takt od zera, pedal: takty, w których nuty zbiera noga,
      przyspiesz: ile razy szybciej na końcu niż na początku, onNuta(midi, sekundy), onT(t, takt), onEnd, onCount, onSched(t, czas, d)} */
   function nuty(o) {
     const przesun = o.przesun || 0,
       C = o.c ? akordy(o.c, przesun) : null,
-      M = P.SheetTools.load({ R: o.R || '', L: o.L || '', time: [4, 4] }),
+      G = P.metrum(o),
+      M = P.SheetTools.load({ R: o.R || '', L: o.L || '', time: G.time, pickup: G.przedtakt }),
       S = P.SheetTools.steps(M, 'RL'),
       gra = o.ktoreGra || (() => true),
-      N = Math.ceil(M.total / 16),
+      N = M.bars,
+      pierwszy = G.przedtakt ? 1 : 0,
+      inne = G.takt !== 16 || pierwszy,
       riff = (o.riff || []).flatMap(id => (id === '-' ? [null] : B.riff(P.FRAZY[id].x, przesun))),
       bars = Array.from({ length: N }, (_, i) => {
-        const z = B.sklad(o, i);
+        const z = B.sklad(o, i),
+          sam = !!C && !C[i % C.length];
         return {
-          chord: C ? C[i % C.length] : dom(),
+          dl: i < pierwszy ? G.przedtakt : inne ? G.takt : undefined,
+          przed: i < pierwszy,
+          sam,
+          chord: C && !sam ? C[i % C.length] : dom(),
           ev: riff[i] || null,
           drums: o.stop && i === N - 1 ? 'stop' : z.drums || 'cisza',
           gtr: (C && z.gtr) || 'none',
           keys: (C && z.keys) || null,
           bass: C && !o.bas ? '' : 'none',
-          crash: !!o.drums && (!i || (o.czesci || []).includes(i) || (!!o.stop && i === N - 1)),
+          crash: !!o.drums && i >= pierwszy && !sam && (i === pierwszy || (o.czesci || []).includes(i) || (!!o.stop && i === N - 1)),
           fill: !!o.drums && i === N - 1,
         };
       });
@@ -19966,13 +21415,13 @@ body {
       bars,
       bpm: o.bpm,
       loop: !!o.loop,
-      lead: o.lead,
+      lead: o.lead && inne ? G.licz : o.lead,
       koda: o.koda ? naKoniec(bars) : null,
       parts: { drums: !!o.drums, gtr: !!C, bass: !!C, keys: !!C },
       onCount: o.onCount,
       onEnd: o.onEnd,
       onSched(k, i, t, d) {
-        const pos = i * 16 + k;
+        const pos = M.barStart(i) + k;
         if (o.przyspiesz && !k && i < bars.length)
           A.Transport.setBpm(o.bpm * (1 + ((o.przyspiesz - 1) * i) / Math.max(1, bars.length - 1)));
         if (o.onSched) o.onSched(pos, t, d);
@@ -19980,13 +21429,14 @@ body {
           x.notes.forEach(n => {
             const bas = o.bas && n.hand === 'L';
             if (!bas && !gra(n.hand)) return;
+            const dl = wybrzmiewa(o, M, x, n);
             if (bas) A.bass(n.midi + przesun - (n.midi > 40 ? 12 : 0), t, n.d * d * 0.95, 0.8);
-            else A.keys(n.midi + przesun, t, n.d * d * 0.96, { vel: o.cicho === n.hand ? 0.4 : n.hand === 'R' ? 0.74 : 0.56 });
+            else A.keys(n.midi + przesun, t, dl * d * 0.96, { vel: o.rowno ? 0.66 : o.cicho === n.hand ? 0.4 : n.hand === 'R' ? 0.74 : 0.56 });
           }),
         );
       },
       onStep(k, i) {
-        const pos = i * 16 + k,
+        const pos = M.barStart(i) + k,
           x = S.find(q => q.t === pos);
         if (x) {
           if (o.onT) o.onT(pos, i);
@@ -20070,14 +21520,17 @@ body {
     B.stop();
     P.VH.stopSound();
   }
-  /* sam zespół, bez melodii: g = {c, bpm, drums, gtr, keys}. loop: kręci się, aż ktoś go zatrzyma */
+  /* sam zespół, bez melodii: g = {c, bpm, drums, gtr, keys, metrum}. loop: kręci się, aż ktoś go zatrzyma */
   function zespol(g, o = {}) {
-    const C = akordy(g.c, g.przesun);
+    const C = akordy(g.c, g.przesun),
+      G = P.metrum(g);
     A.ensure();
     A.setKeys(P.Graj.klawisze);
     B.play({
       bars: C.map((chord, i) => ({
-        chord,
+        chord: chord || dom(),
+        sam: !chord,
+        dl: g.metrum && G.takt,
         drums: g.drums || 'cisza',
         gtr: g.gtr || 'ring',
         keys: g.keys || null,
@@ -20086,7 +21539,7 @@ body {
       })),
       bpm: g.bpm || 80,
       loop: !!o.loop,
-      lead: !!o.lead,
+      lead: o.lead && g.metrum ? G.licz : !!o.lead,
       prosto: !g.zywo, // żywo: zespół z przejściami, tak jak w graniu
       onEnd: o.onEnd,
     });
@@ -20096,7 +21549,7 @@ body {
     Array(Math.max(1, Math.round(P.Phrase.parse(x).total / 16)))
       .fill('1m')
       .join(' ');
-  /* dźwięk ekranu: g = pole `graj`, ob = obrazek, który ma się przy tym ruszać.
+  /* dźwięk ekranu: g = pole `graj`, ob = obrazek, który ma się przy tym ruszać; metrum, przedtakt i pedal jak w `nuty`.
      g: {nuty, bas} | {x, c, kostka} | {ksztalt} | {frazy} | {c} sam zespół; przesun: o ile półtonów wyżej */
   function przyklad(g, ob, wlasne, koniec) {
     stop();
@@ -20122,8 +21575,12 @@ body {
         czesci: g.czesci,
         przesun: g.przesun,
         przyspiesz: g.przyspiesz,
+        metrum: g.metrum,
+        przedtakt: g.przedtakt,
+        pedal: g.pedal,
         lead: !!g.drums && !g.bezOdliczania,
         cicho: razem ? null : 'L',
+        rowno: g.rowno,
         onNuta: (m, s) => ob && ob.nuta(m, Math.max(180, s * 900)),
         onT: t => ob && ob.kursor(t),
         onEnd: kon,
@@ -20165,7 +21622,7 @@ body {
     });
   }
   /* klawisze: czym brzmią nuty stacji, 'piano' albo 'organ' */
-  P.Graj = { klawisze: 'piano', nuty, frazy, stop, przyklad, tercja, zespol, akordy, naKoniec };
+  P.Graj = { klawisze: 'piano', nuty, frazy, stop, przyklad, tercja, zespol, akordy, naKoniec, noga, podNoga };
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -20181,8 +21638,10 @@ body {
   const T = P.T,
     { plural } = P.U,
     RUNDA = 4, // takty: dwa pytania, dwa odpowiedzi, a przy wstawce riff i wolne takty na końcu
-    ODDECH = 7.5, // tyle szesnastek bez nowej nuty kończy zdanie: pół taktu, z zapasem na nierówną rękę
-    CIAG = 48, // granie bez oddechu przez trzy takty to już nie zdanie
+    /* tyle szesnastek bez nowej nuty kończy zdanie: pół taktu, z zapasem na nierówną rękę. W walcu półnuta jest
+       zwykłym krokiem, więc oddech musi być od niej dłuższy */
+    ODDECH = takt => (takt === 12 ? 8.6 : 7.5),
+    CIAG = 3, // granie bez oddechu przez trzy takty to już nie zdanie
     MALO = 3; // z mniejszej liczby nut nic nie wynika
   const pc = n => T.lofToPc(T.parseNote(n)),
     midi = p => P.Takty.midi(p);
@@ -20215,13 +21674,13 @@ body {
   const lofy = c => P.Chord.QUAL[c.q].map(d => c.root + T.degLof(d));
   const skladniki = c => lofy(c).map(T.lofToPc);
   /* pytanie to id frazy albo nuty wprost, na gitarze „3/7^3:4 …”, na pianinie „a4:4 …”; zawsze dwa takty */
-  function pytanie(x, l, wlasne = {}) {
+  function pytanie(x, l, wlasne = {}, metrum) {
     if (l === 'gitara') {
       const f = wlasne[x] || P.FRAZY[x];
       if (!f && !x.includes('/')) throw new Error('nie ma frazy ' + x);
       return P.Palce.dopisz(P.Phrase.parse(f ? f.x : x, (f && f.przesun) || 0));
     }
-    const M = P.SheetTools.load({ R: x, L: '', time: [4, 4] }),
+    const M = P.SheetTools.load({ R: x, L: '', time: P.metrum({ metrum }).time }),
       ev = P.SheetTools.steps(M, 'R').flatMap(q => q.notes.map(n => ({ t: q.t, d: n.d, midi: n.midi })));
     ev.total = M.total;
     return ev;
@@ -20331,9 +21790,9 @@ body {
     return 'CDEFGAB'[T.lofToStep(lof)] + (a < 0 ? 'b'.repeat(-a) : '#'.repeat(a));
   };
   /* zdania rozdziela oddech */
-  function zdania(Z) {
+  function zdania(Z, takt = 16) {
     const out = [];
-    Z.forEach((z, i) => (i && z.t - Z[i - 1].t < ODDECH ? out[out.length - 1].push(z) : out.push([z])));
+    Z.forEach((z, i) => (i && z.t - Z[i - 1].t < ODDECH(takt) ? out[out.length - 1].push(z) : out.push([z])));
     return out;
   }
   /* ile grup nut kończy się na nucie akordu. Nuta złapana tuż przed taktem należy już do następnego akordu */
@@ -20355,9 +21814,10 @@ body {
             : `${n} z ${z} ${ich} ${plural(n, 'kończy', 'kończą', 'kończy').split(' ')[1]} się na nucie akordu.`;
   const ODPOWIEDZ = ['Odpowiedź', 'odpowiedzi', 'Każda', 'Żadna', 'Obie odpowiedzi'],
     WSTAWKA = ['Wstawka', 'wstawek', 'Każda', 'Żadna', 'Obie wstawki'];
-  /* Z: zagrane nuty; o: {akord(t) -> klasy wysokości, tury: [[od, do], …] w szesnastkach, gdy gracz odpowiadał, wstawka: tury to wstawki}
+  /* Z: zagrane nuty; o: {akord(t) -> klasy wysokości, tury: [[od, do], …] w szesnastkach, gdy gracz odpowiadał, wstawka: tury to wstawki,
+     takt: ile szesnastek ma takt}
      -> najwyżej dwa zdania; pusto, gdy nut jest za mało */
-  function opis(Z, { akord, tury, wstawka }) {
+  function opis(Z, { akord, tury, wstawka, takt = 16 }) {
     const out = [];
     Z = Z.slice().sort((a, b) => a.t - b.t);
     if (Z.length < MALO) return out;
@@ -20366,13 +21826,14 @@ body {
       const G = tury.map(([a, b]) => Z.filter(z => z.t >= a - 3 && z.t < b + 1)).filter(L => L.length);
       if (G.length) out.push(naAkordzie(koncowki(G, akord), G.length, wstawka ? WSTAWKA : ODPOWIEDZ));
     } else {
-      const G = zdania(Z),
+      const G = zdania(Z, takt),
         naKoncu = () => out.push(naAkordzie(koncowki(G, akord), G.length, ['Zdanie', 'zdań', 'Każde', 'Żadne', 'Oba']));
       if (G.length > 1) {
         out.push(`Nuty układają się w ${plural(G.length, 'zdanie', 'zdania', 'zdań')}, a między nimi jest oddech.`);
         naKoncu();
-      } else if (Z[Z.length - 1].t - Z[0].t < CIAG) naKoncu();
-      else out.push('Wszystko idzie jednym ciągiem. Zostaw gdzieś pół taktu ciszy, a zrobią się z tego zdania.');
+      } else if (Z[Z.length - 1].t - Z[0].t < CIAG * takt) naKoncu();
+      else
+        out.push(`Wszystko idzie jednym ciągiem. Zostaw gdzieś ${takt === 16 ? 'pół taktu' : 'cały takt'} ciszy, a zrobią się z tego zdania.`);
     }
     if (out.length < 2) {
       const ile = {};
@@ -20433,6 +21894,11 @@ body {
     } catch (x) {
       return zle('.c', 'akordy jako stopnie, jeden na takt, np. 1m b6 b7 1m');
     }
+    if (e.metrum && e.metrum.join() !== '3,4') return zle('.metrum', 'na cztery albo [3,4]');
+    if (e.metrum && !P.Band.TRZY.includes(e.drums)) zle('.drums', 'na trzy grają: ' + P.Band.TRZY.join(', '));
+    if (!e.metrum && P.Band.TRZY.includes(e.drums)) zle('.drums', e.drums + ' gra tylko na trzy');
+    if (e.metrum && (e.echo || e.gra)) zle('', 'echo i riff pod spodem są tylko na cztery');
+    const { takt } = P.metrum(e);
     if (!e.t) zle('.t', 'brakuje tytułu');
     if (!(e.bpm >= 40 && e.bpm <= 200)) zle('.bpm', 'jedno tempo, 40–200');
     if (!Array.isArray(e.pula) || e.pula.length < 2 || !e.pula.every(n => NAZWA.test(n)))
@@ -20470,11 +21936,11 @@ body {
       const at = `.pyt[${i}]`;
       let ev;
       try {
-        ev = pytanie(x, l, wlasne);
+        ev = pytanie(x, l, wlasne, e.metrum);
       } catch (y) {
         return zle(at, y.message);
       }
-      if (Math.abs(ev.total - 32) > 0.01) zle(at, `pytanie ma ${ev.total} szesnastek zamiast dwóch taktów, czyli 32`);
+      if (Math.abs(ev.total - 2 * takt) > 0.01) zle(at, `pytanie ma ${ev.total} szesnastek zamiast dwóch taktów, czyli ${2 * takt}`);
       if (l === 'gitara') {
         const f = wlasne[x] || P.FRAZY[x] || { x };
         P.Palce.sprawdz(P.Phrase.parse(f.x), { wprost: true, pryma: f.ton ? pc(f.ton) : pryma }).forEach(y => zle(at, y));
@@ -21127,6 +22593,7 @@ body {
      od         tempo, od którego zacząć, zwykle ostatni rekord
      klucz      rekord oryginału, gdy ekran jest jego przeróbką
      przebrana  przeróbka: przejście liczy się jako powtórka, ale nie bije rekordu
+   Próba z polem `stroje` bierze przebranie stamtąd: stary kawałek rozpisany od nowa, na przykład na trzy.
    ========================================================================== */
 (function (P) {
   'use strict';
@@ -21211,12 +22678,18 @@ body {
       shuffle: ['rock'],
       stop: ['rock'],
       cisza: ['rock'],
+      walc: ['kolysanka', 'walcrock'],
+      kolysanka: ['walc', 'walcrock'],
+      walcrock: ['walc', 'kolysanka'],
     },
     BEBEN = {
       rock: 'Te same nuty na prostym rocku, werbel na dwa i na cztery.',
       hook: 'Te same nuty, ale talerz jest otwarty i zespół pcha do przodu.',
       pol: 'Bęben gra teraz w połowie tempa, jeden werbel na takt. Nuty te same, a miejsca robi się więcej.',
       galop: 'Te same nuty na galopie. Stopa biegnie, a Ty dalej grasz swoje.',
+      walc: 'Te same nuty na lekkim walcu: stopa na raz, werbel odbija się na dwa i na trzy.',
+      kolysanka: 'Te same nuty, a werbel stoi tylko na trzy. Robi się szerzej i spokojniej.',
+      walcrock: 'Te same nuty na ciężkim walcu, z otwartym talerzem.',
     };
   /* wszystkie przebrania, w których tę frazę da się zagrać: [{prog} | {beben} | {brzmienie}] */
   function przebrania(l, s, e) {
@@ -21238,7 +22711,19 @@ body {
     });
     return out;
   }
-  function przebierz(l, s, e, jak) {
+  /* ekran starej stacji rozpisany od nowa w polu `stroje` próby albo null, gdy takiego ekranu nie ma */
+  function stroj(l, q) {
+    const s = L.stacja(l, q.ze),
+      e = s && s.ekrany.find(x => x.typ === 'gram' && x.t === q.co);
+    if (!e) return null;
+    const o = Object.assign({}, e, q, { t: q.t || tytul(e, s) });
+    ['co', 'czesci', 'przyspiesz', 'niespodzianka'].forEach(k => k in q || delete o[k]);
+    delete o.co;
+    return o;
+  }
+  function przebierz(l, s, e, jak, st) {
+    if (jak.stroj != null)
+      return Object.assign(stroj(l, st.stroje[jak.stroj]), { ze: s.id, klucz: L.klucz(l, s.id, e), przebrana: true });
     const o = Object.assign({}, e, { ze: s.id, klucz: L.klucz(l, s.id, e), przebrana: true, t: tytul(e, s) });
     if (jak.brzmienie) {
       o.organy = jak.brzmienie === 'organ';
@@ -21316,6 +22801,15 @@ body {
       tempo = brak[0] || grane.slice().sort((a, b) => dawno(a) - dawno(b))[0] || los(gram, rng),
       reszta = (grane.length > 1 ? grane : gram).filter(q => klucz(q) !== klucz(tempo)),
       stara = (grane.length > 1 ? reszta.sort((a, b) => dawno(a) - dawno(b))[0] : los(reszta, rng)) || tempo;
+    /* rozpisane od nowa: najpierw to, co już było grane */
+    const N = (st.stroje || [])
+        .map((q, n) => {
+          const s = L.stacja(l, q.ze);
+          return { s, n, i: s.ekrany.findIndex(x => x.typ === 'gram' && x.t === q.co) };
+        })
+        .map(q => Object.assign(q, { e: q.s.ekrany[q.i] })),
+      Ng = N.filter(q => temp.has(klucz(q)) && klucz(q) !== klucz(tempo)),
+      nowy = N.length ? los(Ng.length ? Ng : N, rng) : null;
     /* inne miejsce na gryfie zmienia więcej niż bęben, więc wypada częściej */
     const P0 = przebrania(l, stara.s, stara.e),
       mocne = P0.filter(p => p.prog),
@@ -21324,7 +22818,9 @@ body {
     const k = karty.sort((a, b) => b.w - a.w)[0];
     return [
       Object.assign({ co: 'karty' }, skad(k.q)),
-      Object.assign({ co: 'przebranie', jak }, skad(stara)),
+      nowy
+        ? Object.assign({ co: 'przebranie', jak: { stroj: nowy.n } }, skad(nowy))
+        : Object.assign({ co: 'przebranie', jak }, skad(stara)),
       Object.assign({ co: 'tempo' }, skad(tempo), temp.has(klucz(tempo)) ? { od: temp.get(klucz(tempo)).bpm } : null),
       { co: 'solo', ze: k.q.s.id, i: k.q.i },
     ];
@@ -21343,7 +22839,7 @@ body {
       moll = !/ionian|mixolydian|lydian/.test((s.ton || {}).tryb || '');
     /* cztery albo osiem taktów i co najmniej trzy akordy, żeby było do czego celować. Inaczej forma, którą zna każdy;
        z podwyższoną septymą w puli dominanta jest durowa */
-    const akordy = z.c ? P.Band.chordsOf(z.c) : [],
+    const akordy = z.c && !z.c.includes('-') ? P.Band.chordsOf(z.c) : [],
       dobre = [4, 8].includes(akordy.length) && new Set(akordy.map(String)).size > 2 && !(f && f.ton),
       c = dobre ? z.c : !moll ? '1 4 5 1' : klasy.includes(T.mod(dom + 11, 12)) ? '1m 4m 5_7 1m' : '1m b6 b7 1m',
       wspolne = { typ: 'solo', t: 'Twoja kolej', ze: s.id, c, bpm: 88, drums: 'rock', gtr: 'ring' };
@@ -21362,7 +22858,8 @@ body {
         U.every(u => {
           const e = ((L.stacja(l, u.ze) || {}).ekrany || [])[u.i];
           return e && (!u.zn || L.znak(e) === u.zn);
-        });
+        }) &&
+        (!U[1].jak || U[1].jak.stroj == null || !!(st.stroje || [])[U[1].jak.stroj]);
     if (!zyje(Q[st.id])) {
       Q[st.id] = uklad(l, st, rng);
       S.touch();
@@ -21377,7 +22874,7 @@ body {
       [s2, tempo] = skad(U[2]);
     return [
       Object.assign({}, karty, { ze: s0.id, ile: l === 'gitara' ? 8 : 5 }),
-      przebierz(l, s1, stara, U[1].jak),
+      przebierz(l, s1, stara, U[1].jak, st),
       Object.assign({}, tempo, {
         ze: s2.id,
         klucz: L.klucz(l, s2.id, tempo),
@@ -21388,7 +22885,7 @@ body {
       solo(l, st, U),
     ];
   }
-  P.Wraca = { przypomnienie, proba, przebrania, przebierz, przesunX, starczy };
+  P.Wraca = { przypomnienie, proba, przebrania, przebierz, stroj, przesunX, starczy };
 })((globalThis.Pryma = globalThis.Pryma || {}));
 
 </script>
@@ -23826,7 +25323,7 @@ body {
         keyV.style.width = Math.round((e.vel || 0) * 100) + '%';
       }
     };
-    M.onPedal = on => pedal.classList.toggle('on', on);
+    P.Input.pedalSpy = on => pedal.classList.toggle('on', on);
 
     /* ---- pianino ---- */
     function drawPiano() {
@@ -24156,7 +25653,7 @@ body {
         /* okno zamyka się z opóźnieniem, a wtedy może już działać następny panel */
         if (P.Gear.redraw !== draw) return;
         P.Input.spy = null;
-        M.onPedal = null;
+        P.Input.pedalSpy = null;
         P.Gear.redraw = null;
       },
     };
@@ -24309,7 +25806,8 @@ body {
       zegar = 0,
       okno = null,
       klaw = null,
-      gra = false; // leci przykład, a nie tło
+      gra = false, // leci przykład, a nie tło
+      trzyma = []; // dźwięki zadania z polem `pedal`: brzmią do następnego zadania
     box.append(h('div', { class: 'ma-g' }, h('div', { class: 'bu-t' }, h('h1', null, N.znaki(e.t)), pol), cele, licz), miejsce);
     const naz = m => pisz(m),
       zapis = q => (q.c.st ? N.deg(q.c.st) : ''),
@@ -24362,6 +25860,10 @@ body {
         tlo();
       });
     }
+    const puscNoge = () => {
+      trzyma.forEach(v => v.release(null, 0.14));
+      trzyma = [];
+    };
     const stopka = () =>
       ui.akcje(
         ['Pomiń', () => ui.dalej(), 'ghost'],
@@ -24374,6 +25876,7 @@ body {
       z = Z[nr];
       krok = zle = 0;
       jest = [];
+      puscNoge();
       pol.innerHTML = N.rich(z.p);
       kropki(licz, nr, Z.length);
       instrument();
@@ -24486,7 +25989,11 @@ body {
         if (q.src === 'mic') zagrane({ midi: q.midi }, true);
         return;
       }
-      if (q.src === 'piano') A.keys(q.midi, 0, 1.1);
+      if (q.src === 'piano') {
+        const noga = z && z.pedal,
+          v = A.keys(q.midi, 0, noga ? 8 : 1.1);
+        if (noga && v) trzyma.push(v);
+      }
       klaw.zapal(q.midi, 'gra', 300);
       zagrane({ midi: q.midi }, q.src === 'mic');
     };
@@ -24495,6 +26002,7 @@ body {
     return {
       dispose() {
         clearTimeout(zegar);
+        puscNoge();
       },
       zagrane,
       get z() {
@@ -24839,11 +26347,10 @@ body {
     T = P.T,
     A = P.Audio,
     EK = P.Ekrany,
-    { midi, pisz } = P.Okna,
+    { midi, pisz, papier } = P.Okna,
     ST = P.SheetTools,
     ZASTOJ = 6000,
     OKNO = 0.28; // sekundy wokół uderzenia, w których nuta jest „na czas”
-  const kawalek = q => ({ R: q.R, L: q.L, root: P.Ton.lof, mode: P.Ton.tryb, sig: P.Ton.sig, time: [4, 4] });
 
   /* papier i, gdy pianino nie jest podłączone, klawiatura na ekranie */
   function pulpit(box, ui, rece, zakres, tu, czesci) {
@@ -24870,11 +26377,13 @@ body {
           klaw = P.Klaw({ od: Math.min(...zakres) - 2, do: Math.max(...zakres) + 2, ile: 9, wys: rece === 'RL' ? 330 : 210 });
           klaw.onPress = m => api.onPress && api.onPress(m);
           klBox.appendChild(klaw.el);
+          /* szeroka klawiatura jest niska, więc resztę miejsca dostają nuty */
+          klBox.style.maxHeight = `calc((100vw - 32px) * ${klaw.stosunek.toFixed(3)})`;
         }
       },
       pokaz(q, nowe) {
         ost = [q, nowe];
-        const pc = kawalek(q),
+        const pc = papier(q),
           d = ST.dobierz(pc, rece, kartka.clientWidth || 1100, kartka.clientHeight || 420);
         sheet = P.Sheet({
           piece: pc,
@@ -24899,16 +26408,56 @@ body {
     api.klawisze();
     return api;
   }
-  const dzwiek = q => {
-    if (q.src === 'piano') A.keys(q.midi, 0, 1.1);
-  };
+  const dzwiek = (q, dl = 1.1) => (q.src === 'piano' ? A.keys(q.midi, 0, dl) : null);
+  /* noga na jednym podejściu: takty z polem `pedal` i to, co zrobił w nich pedał. o: {pedal, pick, sheet}
+     Pianino bez pedału nic nie przysyła i wtedy nie ma o czym mówić: stację da się zagrać i tak */
+  function noga(o) {
+    const teraz = () => performance.now() / 1000,
+      U = [],
+      Z = P.Midi.pedal ? [{ on: true, at: teraz() }] : [],
+      wynik = new Map(),
+      ocen = takt => {
+        const w = Z.length && P.Graj.podNoga(o.pedal, takt, o.pick) && P.Graj.noga(U, Z, takt, o.pedal, o.pick);
+        if (!w) return;
+        wynik.set(takt, w);
+        o.sheet.noga(takt, w === 'czysto' ? 'ok' : 'zle');
+      },
+      stop = () => (P.Input.pedal = null);
+    P.Input.pedal = on => Z.push({ on, at: teraz() });
+    return {
+      stop,
+      /* uderzenie w chwili t kawałka. Czy noga puściła stary akord, wiadomo dopiero po drugiej nucie nowego */
+      krok(t, takt) {
+        const p = U[U.length - 1];
+        if (p && p.t === t) return;
+        U.push({ t, bar: takt, at: teraz() });
+        if (p && p.bar !== takt) ocen(p.bar);
+        else if (U.filter(u => u.bar === takt).length === 2) setTimeout(() => P.Input.pedal && ocen(takt), 140);
+      },
+      koniec() {
+        stop();
+        [...new Set(U.map(u => u.bar))].forEach(ocen);
+        const W = [...wynik.values()],
+          ile = w => W.filter(x => x === w).length;
+        return W.length ? { czysto: ile('czysto'), zlane: ile('zlane'), n: W.length } : null;
+      },
+    };
+  }
+  const oNodze = r =>
+    r.czysto === r.n
+      ? 'Każdy akord dostał swoją nogę.'
+      : r.zlane
+        ? 'Czerwona linia: noga nie puściła na „raz” i dwa akordy leżą na sobie.'
+        : 'Czerwona linia: w tym takcie pedał był w górze.';
+
   const zle = (m, left) => {
     const oct = left.find(n => T.mod(n.midi - m, 12) === 0);
     if (oct) return 'Dobra nuta, zła oktawa. Zagraj ' + (oct.midi > m ? 'wyżej.' : 'niżej.');
     return `To ${pisz(m)}. Idź ${left[0].midi > m ? 'wyżej' : 'niżej'}.`;
   };
 
-  /* silnik „Pryma czeka”. o: {sheet, reka, inne: kroki drugiej ręki, bpm, pul, ui, onKrok({x, ms, zle}), onKoniec(wynik)} */
+  /* silnik „Pryma czeka”. o: {sheet, reka, inne: kroki drugiej ręki, dlugo(krok, nuta): ile szesnastek brzmi nuta drugiej ręki, bpm, pul, ui,
+     onKrok({x, ms, zle}), onKoniec(wynik)} */
   function czekaj(o) {
     const list = o.sheet.steps(o.reka),
       reszta = o.inne || [],
@@ -24943,6 +26492,9 @@ body {
       get i() {
         return i;
       },
+      get krok() {
+        return list[i];
+      },
       n: list.length,
       hit(m, src) {
         if (!zyje) return;
@@ -24971,7 +26523,9 @@ body {
           at0 = A.now();
         reszta
           .filter(r => r.t >= x.t && r.t < t1)
-          .forEach(r => r.notes.forEach(n => A.keys(n.midi, at0 + (r.t - x.t) * sek, n.d * sek * 0.95, { vel: 0.5 })));
+          .forEach(r =>
+            r.notes.forEach(n => A.keys(n.midi, at0 + (r.t - x.t) * sek, (o.dlugo ? o.dlugo(r, n) : n.d) * sek * 0.95, { vel: 0.5 })),
+          );
         i++;
         if (nx) return nast();
         zyje = false;
@@ -25016,26 +26570,47 @@ body {
       glowa = h('div', { class: 'gp-g' }, h('h1', null, P.N.znaki(e.t)), e.wsk ? rich('p', '', e.wsk) : null, wynik),
       scena = e.koncert ? h('canvas', { class: 'gp-sc', 'aria-hidden': 'true' }) : null;
     box.append(...[scena, glowa].filter(Boolean));
-    const wszystkie = k => (e[k] ? ST.steps(ST.load(kawalek({ [k]: e[k] })), k).flatMap(x => x.notes.map(n => n.midi)) : []),
+    /* metrum, przedtakt i pedał są stałe na ekranie; nuty z `niespodzianką` zmieniają się przy każdym podejściu */
+    const { metrum, przedtakt, pedal } = e,
+      kart = w => Object.assign({ metrum, przedtakt, pedal }, w),
+      G = P.metrum(e),
+      load = k => w => ST.steps(ST.load(papier(kart({ [k]: w[k] }))), k),
+      wszystkie = k => (e[k] ? load(k)(e).flatMap(x => x.notes.map(n => n.midi)) : []),
       pul = pulpit(box, ui, rece, [...rece].flatMap(wszystkie), e.tu, e.czesci),
       zespol = Object.assign({ czesci: (e.czesci || []).map(c => c[0]) }, e.zespol);
-    let q = P.Takty.wstaw(e),
+    let q = kart(P.Takty.wstaw(e)),
       W = null,
       gra = null, // 'sluch' | 'puls'
       J = null,
+      Nn = null, // noga
+      trzyma = { takt: -1, L: [] },
       proba = 0;
     const lvl = { i: e.od >= e.bpm[e.bpm.length - 1] ? e.bpm.length - 1 : 0 }; // powtórka zaczyna od tempa, które już siedziało
     const nowaKartka = () => {
-      if (proba && e.niespodzianka) q = P.Takty.wstaw(e);
+      if (proba && e.niespodzianka) q = kart(P.Takty.wstaw(e));
       pul.pokaz(q, q.nowe);
     };
+    /* na ekranie nie ma pedału, więc nogą jest Pryma: trzyma dźwięki taktu i puszcza je z pierwszą nutą następnego */
+    const brzmi = (z, takt) => {
+      if (z.src !== 'piano') return;
+      if (takt == null || !P.Graj.podNoga(pedal, takt, przedtakt)) takt = -1;
+      if (takt !== trzyma.takt) puscNoge();
+      trzyma.takt = takt;
+      const v = dzwiek(z, takt < 0 ? 1.1 : 8);
+      if (takt >= 0 && v) trzyma.L.push(v);
+    };
+    const puscNoge = () => {
+      trzyma.L.forEach(v => v.release(null, 0.14));
+      trzyma = { takt: -1, L: [] };
+    };
     const wejscie = z => {
-      dzwiek(z);
+      const x = gra === 'puls' ? J.hit(z) : null;
+      brzmi(z, x ? x.bar : W ? W.krok.bar : null);
       pul.zapal(z.midi, 'gra', 260);
       if (gra === 'sluch') return;
       if (gra === 'puls') {
-        const x = J.hit(z);
         if (x) {
+          if (Nn) Nn.krok(x.t, x.bar);
           if (J.due.filter(y => y.t === x.t).every(y => y.got != null)) pul.sheet.mark(x.t, null, 'hit');
           tlum(1);
         } else if (z.src !== 'mic') tlum(0);
@@ -25047,30 +26622,44 @@ body {
     pul.onPress = m => wejscie({ src: 'piano', midi: m });
 
     /* ---- czeka ---- */
-    const inne = () => ['R', 'L'].filter(k => !rece.includes(k) && q[k]).flatMap(k => ST.steps(ST.load(kawalek({ [k]: q[k] })), k));
+    const inne = () => ['R', 'L'].filter(k => !rece.includes(k) && q[k]).flatMap(k => load(k)(q)),
+      dlugo = (r, n) => (P.Graj.podNoga(pedal, r.bar, przedtakt) ? pul.sheet.music.barStart(r.bar + 1) - r.t : n.d);
+    /* co powiedzieć o nodze po podejściu */
+    const poNodze = () => {
+      const r = Nn && Nn.koniec();
+      Nn = null;
+      if (r) wynik.append('. Pedał ', h('b', null, `${r.czysto} z ${r.n}`));
+      return r ? ' ' + oNodze(r) : '';
+    };
     function start() {
       cisza();
       nowaKartka();
       proba++;
       clear(wynik);
       ui.status(P.Midi.status === 'on' ? 'Czekam na pierwszą nutę.' : 'Czekam na pierwszą nutę. Graj na ekranie albo połącz pianino.');
+      if (pedal) Nn = noga({ pedal, pick: przedtakt, sheet: pul.sheet });
       W = czekaj({
         sheet: pul.sheet,
         reka: rece,
         inne: inne(),
+        dlugo,
         bpm: e.bpm[0],
         pul,
         ui,
+        onKrok: k => Nn && Nn.krok(k.x.t, k.x.bar),
         onKoniec(r) {
           W = null;
-          const pct = r.plynnie / r.n;
+          const pct = r.plynnie / r.n,
+            stopa = poNodze();
           clear(wynik).append('Płynnie ', h('b', null, `${r.plynnie} z ${r.n}`));
           ui.status(
-            pct > 0.92
-              ? 'Czysto i bez zatrzymań.'
+            (pct > 0.92
+              ? stopa
+                ? 'Nuty bez zatrzymań.'
+                : 'Czysto i bez zatrzymań.'
               : pct > 0.7
                 ? 'Prawie bez zatrzymań.'
-                : 'Są miejsca, gdzie palce szukają. Drugi raz idzie łatwiej.',
+                : 'Są miejsca, gdzie palce szukają. Drugi raz idzie łatwiej.') + stopa,
             'good',
           );
           przyciski(true);
@@ -25095,6 +26684,9 @@ body {
         czesci: zespol.czesci,
         stop: zespol.stop,
         przyspiesz: puls ? e.przyspiesz : 0,
+        metrum,
+        przedtakt,
+        pedal,
         lead: puls,
         koda: puls,
         bas: puls && rece === 'R' && !zespol.c,
@@ -25114,6 +26706,9 @@ body {
       if (gra) P.Graj.stop();
       gra = null;
       J = null;
+      if (Nn) Nn.stop();
+      Nn = null;
+      puscNoge();
       pul.zgas('gra');
       if (pul.sheet) pul.sheet.cursor(null);
     }
@@ -25134,6 +26729,7 @@ body {
       const s = pul.sheet,
         mine = s.steps(rece);
       J = sedzia();
+      if (pedal) Nn = noga({ pedal, pick: przedtakt, sheet: s });
       P.Graj.nuty({
         R: q.R,
         L: q.L,
@@ -25146,6 +26742,9 @@ body {
         czesci: zespol.czesci,
         stop: zespol.stop,
         przyspiesz: e.przyspiesz,
+        metrum,
+        przedtakt,
+        pedal,
         lead: true,
         koda: true,
         bas: rece === 'R' && !zespol.c,
@@ -25156,7 +26755,7 @@ body {
         },
         onT(t) {
           if (!t) ui.status('');
-          miara = t / 4;
+          miara = t / G.miara;
           miaraT = performance.now();
           if (mine.some(x => x.t === t)) s.cursor(t, true, true);
         },
@@ -25197,11 +26796,12 @@ body {
         .sort((a, b) => a.p - b.p)[0];
       if (ok.length && slaba && slaba.p < 0.9 && slaba.p < pct - 0.05)
         wynik.append('. Najwięcej uciekło tu: ', h('b', null, slaba.t.toLowerCase()));
+      const stopa = poNodze();
       const rowno = Math.abs(avg) < 0.035 ? 'Siedzisz w pulsie.' : avg > 0 ? 'Wchodzisz trochę za późno.' : 'Wchodzisz trochę za wcześnie.';
       ui.status(
         ok.length
           ? pct >= 0.75
-            ? (cel ? 'Jest. ' : 'Gotowe na docelowe tempo. ') + rowno
+            ? (cel ? 'Jest. ' : 'Gotowe na docelowe tempo. ') + rowno + stopa
             : 'Nie wracaj po zgubioną nutę, łap następną. ' + rowno
           : 'Zagraj razem z zespołem, od pierwszej miary.',
         pct >= 0.75 ? 'good' : '',
@@ -25209,7 +26809,7 @@ body {
       przyciski(true, pct >= 0.75);
     }
     /* koncert: publiczność reaguje na trafienia; miara idzie płynnie między krokami zespołu */
-    const plynna = () => miara + Math.min(0.24, (((performance.now() - miaraT) / 60000) * e.bpm[lvl.i]) % 1);
+    const plynna = () => miara + Math.min(0.24, (((performance.now() - miaraT) / 60000) * e.bpm[lvl.i] * (4 / G.miara)) % 1);
     const zgas = scena ? P.Crowd.pasek(scena, e.koncert, () => (gra === 'puls' ? { beat: plynna(), e: energia } : { e: 0.22 })) : () => {};
 
     const dal = cls => [ui.ostatni() ? 'Gotowe' : 'Dalej', () => ui.dalej(), cls];
@@ -25300,13 +26900,16 @@ body {
 
   /* ---------------------------------------------------------------- nowe takty */
   EK.nowe = (box, e, ui) => {
-    const rece = e.reka,
+    const G = P.metrum(e),
+      patrz = G.licz.kroki, // tyle szesnastek karta w pulsie stoi przed graniem
+      miar = patrz / G.miara,
+      rece = e.reka,
       licz = h('div', { class: 'ma-l', role: 'img' }),
       tyt = h('h1', null, 'Nowe takty'),
       op = rich(
         'p',
         '',
-        e.wsk || (e.puls ? 'Karta stoi przed Tobą cztery miary, potem wchodzisz.' : 'Każdą kartę widzisz raz. Pryma czeka na każdą nutę.'),
+        e.wsk || (e.puls ? `Karta stoi przed Tobą ${{ 3: 'trzy miary', 6: 'sześć miar' }[miar] || 'cztery miary'}, potem wchodzisz.` : 'Każdą kartę widzisz raz. Pryma czeka na każdą nutę.'),
       ),
       zakres = (rece === 'L' ? e.pula : e.pula.concat(e.pulaL || [])).flatMap(x => x.split('+').map(midi));
     box.append(h('div', { class: 'gp-g' }, tyt, op, licz));
@@ -25389,11 +26992,12 @@ body {
     }
     /* w pulsie: takt patrzenia, takty grania i od razu następna karta, bez zatrzymywania zespołu */
     function puls() {
-      const N = 1 + e.takty,
+      const N = patrz / G.takt + e.takty,
+        cykl = N * G.takt,
         K = [],
         kar = i => K[i] || (K[i] = P.Takty.nowa(e)),
         kroki = [],
-        krokiOf = i => kroki[i] || (kroki[i] = ST.steps(ST.load(kawalek(kar(i))), rece)),
+        krokiOf = i => kroki[i] || (kroki[i] = ST.steps(ST.load(papier(kar(i))), rece)),
         am = P.Chord.chord(P.Ton.lof, P.Ton.tryb === 'ionian' ? '' : 'm');
       J = sedzia();
       gra = true;
@@ -25406,28 +27010,28 @@ body {
       };
       pokazK(0);
       P.Band.play({
-        bars: Array.from({ length: N }, () => ({ chord: am, drums: 'hook', gtr: 'none', bass: 'none' })),
+        bars: Array.from({ length: N }, () => ({ chord: am, dl: G.takt, drums: G.takt === 16 ? 'hook' : 'walc', gtr: 'none', bass: 'none' })),
         bpm: e.puls,
         loop: true,
         parts: { gtr: false, bass: false, keys: false },
         onSched(q, i, t, d, abs) {
-          const c = Math.floor(abs / (16 * N)),
-            pos = (abs % (16 * N)) - 16;
+          const c = Math.floor(abs / cykl),
+            pos = (abs % cykl) - patrz;
           if (c >= e.ile || pos < 0) return;
           krokiOf(c)
             .filter(x => x.t === pos)
             .forEach(x => x.notes.forEach(n => J.due.push({ t: pos, karta: c, hand: n.hand, midi: n.midi, at: t, got: null })));
         },
         onStep(q, i, abs) {
-          const c = Math.floor(abs / (16 * N)),
-            pos = (abs % (16 * N)) - 16;
-          if (pos === -14 && c) rozlicz(c - 1);
-          if (c >= e.ile) return pos >= -14 && koniec();
-          if (pos === -16 && c) pokazK(c);
+          const c = Math.floor(abs / cykl),
+            pos = (abs % cykl) - patrz;
+          if (pos === 2 - patrz && c) rozlicz(c - 1);
+          if (c >= e.ile) return pos >= 2 - patrz && koniec();
+          if (pos === -patrz && c) pokazK(c);
           if (pos < 0) {
-            if (pos % 4 === 0) {
-              if (c && wiesc && pos < -8) ui.status(wiesc, 'good');
-              else ui.status(String(-pos / 4), 'licz');
+            if (pos % G.miara === 0) {
+              if (c && wiesc && pos < -patrz / 2) ui.status(wiesc, 'good');
+              else ui.status(String(-pos / G.miara), 'licz');
             }
             return;
           }
@@ -26540,11 +28144,13 @@ body {
     const gitara = ui.l === 'gitara',
       tryb = So.tryb(e),
       C = So.akordy(e),
+      G = P.metrum(e),
+      TK = G.takt, // szesnastki jednego taktu
       [R, OD] = So.uklad(e), // takty jednej rundy i ile z nich, od początku, nie należy do gracza
       ILE = So.rundy(e),
       riff = So.riff(e),
       pula = So.pola(e, ui.l),
-      pyt = (e.pyt || []).map(x => So.pytanie(x, ui.l, ui.wlasne)),
+      pyt = (e.pyt || []).map(x => So.pytanie(x, ui.l, ui.wlasne, e.metrum)),
       d = () => 60 / e.bpm / 4,
       akord = takt => C[takt % C.length],
       slyszy = () => (gitara ? P.Ear.status === 'on' && (P.Ear.wired || P.Ear.direct) : P.Midi.status === 'on'),
@@ -26634,7 +28240,7 @@ body {
             h(
               'span',
               null,
-              [0, 1, 2, 3].map(() => h('i')),
+              Array.from({ length: TK / G.miara }, () => h('i')),
             ),
           ),
         ),
@@ -26725,7 +28331,7 @@ body {
       const widac = tryb !== 'echo' || drugi || stan === 'sluch'; // echo za pierwszym razem tylko słychać
       ev.forEach((x, j) => {
         if (x.t < poz - 0.001 || x.t >= poz + 0.999) return;
-        const at = t + B.odKroku(takt, poz % 16, x.t - poz) * u;
+        const at = t + B.odKroku(takt, poz % TK, x.t - poz) * u;
         if (gitara) P.Phrase.strike(x, ev[j - 1], at, u, { riff: ev.riff });
         else A.keys(x.midi, at, x.d * u * 0.95, KLAWISZ);
         if (widac) A.at(at, () => [x].concat(x.also || []).forEach(n => blysk(n, x.d * u)));
@@ -26737,7 +28343,7 @@ body {
         if (Math.floor(Math.max(0, z.t)) !== krok) return;
         const nx = Z.slice(i + 1).find(x => x.t > z.t + RAZEM),
           dl = Math.min(DLUGO, nx ? nx.t - z.t : DLUGO) * u,
-          at = t + (Math.max(0, z.t) - krok - B.kulawy(takt, krok % 16)) * u;
+          at = t + (Math.max(0, z.t) - krok - B.kulawy(takt, krok % TK)) * u;
         if (gitara) A.guitar(z.midi, at, dl, { s: z.s || 3, tone: A.tone === 'clean' ? 'clean' : 'lead', solo: true });
         else A.keys(z.midi, at, dl, KLAWISZ);
         A.at(at, () => blysk(z, dl));
@@ -26759,6 +28365,7 @@ body {
       const robiMiejsce = tryb === 'echo' || (tryb === 'pytanie' && !gitara),
         bars = Array.from({ length: R }, (_, i) => ({
           chord: akord(i),
+          dl: TK,
           /* we wstawce gitara milknie razem z riffem, zostają bas i bębny */
           ev: riff && (!OD || i < OD) ? riff[i % riff.length] : null,
           drums: e.drums || 'rock',
@@ -26771,23 +28378,23 @@ body {
         bars,
         bpm: e.bpm,
         loop: true,
-        lead: true,
+        lead: e.metrum ? G.licz : true,
         onCount: k => ui.status(String(k), 'licz'),
         onSched(k, i, t, u, abs) {
-          const r = Math.floor(abs / 16 / R),
-            poz = abs - r * R * 16;
+          const r = Math.floor(abs / TK / R),
+            poz = abs - r * R * TK;
           if (!abs) t0 = t;
           if (!poz) runda(r);
           if (K[r].ev) zagrajEv(K[r], poz, t, u, bars[i]);
           if (krok) krok(abs, t, u, bars[i]);
-          if (poz === R * 16 - 1 && koniec(r)) B.skoncz(abs >> 4, P.Graj.naKoniec(bars));
+          if (poz === R * TK - 1 && koniec(r)) B.skoncz(Math.floor(abs / TK), P.Graj.naKoniec(bars));
         },
         onStep(k, i, abs) {
-          const nr = abs >> 4,
+          const nr = Math.floor(abs / TK),
             r = Math.floor(nr / R);
           if (!abs) ui.status('');
           if (!k) naTakt(r, nr % R);
-          if (k % 4 === 0) zaznacz(nr % R, k / 4);
+          if (k % G.miara === 0) zaznacz(nr % R, k / G.miara);
         },
         onEnd: po,
       });
@@ -26836,7 +28443,7 @@ body {
       const zostaje = Math.max(1, Math.round(16 / R)),
         od = Math.max(0, K.length - zostaje);
       K = K.slice(od);
-      Z = Z.map(z => Object.assign({}, z, { t: z.t - od * R * 16 })).filter(z => z.t >= 0);
+      Z = Z.map(z => Object.assign({}, z, { t: z.t - od * R * TK })).filter(z => z.t >= 0);
     }
     function podsumuj() {
       if (e.petla) koncowka();
@@ -26849,9 +28456,10 @@ body {
         kropki(zrobione);
       } else {
         const T = So.opis(Z, {
-          akord: t => So.skladniki(akord(Math.max(0, Math.floor(t / 16)))),
-          tury: OD ? Array.from({ length: rund }, (_, r) => [(r * R + OD) * 16, (r + 1) * R * 16]) : null,
+          akord: t => So.skladniki(akord(Math.max(0, Math.floor(t / TK)))),
+          tury: OD ? Array.from({ length: rund }, (_, r) => [(r * R + OD) * TK, (r + 1) * R * TK]) : null,
           wstawka: tryb === 'wstawka',
+          takt: TK,
         });
         powiedz('', T.length ? T.join(' ') : malo(), 'po');
         kropki(ILE);
@@ -26898,14 +28506,14 @@ body {
       if (stan !== 'gra' || t0 == null) return;
       const z = { t: (P.Lag.time(ev || { src: 'piano' }) - t0) / d(), midi: q.midi, s: p && p.s, f: p && p.f };
       /* kto gra riff razem z zespołem, tego Pryma jeszcze nie słucha */
-      if (tryb === 'wstawka' && z.t - Math.floor(z.t / 16 / R) * R * 16 < OD * 16 - 1) return;
+      if (tryb === 'wstawka' && z.t - Math.floor(z.t / TK / R) * R * TK < OD * TK - 1) return;
       Z.push(z);
       if (tryb !== 'echo') return;
       /* odpowiedź może zacząć się zaraz po ostatniej nucie Prymy */
-      const r = Math.floor(z.t / 16 / R),
+      const r = Math.floor(z.t / TK / R),
         x = K[r];
       if (!x || !x.gra) return;
-      if (z.t - r * R * 16 < x.ev[x.ev.length - 1].t + 1) return;
+      if (z.t - r * R * TK < x.ev[x.ev.length - 1].t + 1) return;
       x.gra.push(z);
       if (src === 'mic') x.ucho = true;
       sprawdz(x);
@@ -26947,6 +28555,7 @@ body {
       e,
       tryb,
       OD,
+      TK,
       get stan() {
         return stan;
       },
@@ -28239,6 +29848,8 @@ EKRAN „solo”, czyli „Twoja kolej”: {"typ":"solo","t":"Twoja kolej","c":"
  "tu":["G#"]: kółka wokół nut, na których pracuje myśl stacji (najwyżej dwie, trzy nazwy)
  "niespodzianka":{"po":2,"takty":2,"pula":["a4","b4","c5"],"rytm":[4,8]}: w środku kawałka świeże takty, inne przy każdym podejściu
  {"typ":"nowe","reka":"R" | "L" | "RL","pula":["a4","b4","c5"],"pulaL":["a2","g2"] (tylko RL),"rytm":[4,8],"takty":2,"ile":6}: losowe takty do czytania. W puli tylko nuty już wprowadzone, także akordy "c4+e4+g4". rytm: 1 2 4 6 8 16, gdzie 1 to szesnastki, a 6 to ćwierćnuta z kropką. Taki ekran ma być w każdej stacji.
+ Na trzy: "metrum":[3,4] (takt to 12 szesnastek) albo [3,8] (6) przy "gram", "nowe" i w DZWIEK. Zespół gra wtedy "drums":"walc" | "kolysanka" | "walcrock" i "gtr":"pa" | "arp" | "ring" | "none". "przedtakt":2 to dwie szesnastki przed pierwszą kreską, jako osobny takt, w "c" z akordem "-". Na dwie ręce "nowe" potrzebuje wtedy "klocki":[{"L":"...","R":"..."}, ...], czyli co najmniej czterech gotowych taktów. "solo" umie 3/4.
+ "pedal":true albo numery taktów od zera: linia pedału pod nutami, zmiana nogi na każdym „raz”.
 Zapis nut: dźwięk^palec:długość w szesnastkach, + łączy w akord, r to pauza, | kończy takt. Długości: 1 2 3 4 6 8 12 16.`;
   const GITARA = `LINIA „gitara”, ekrany do grania:
  {"typ":"gram","fraza":"id"} albo {"typ":"gram","t":"Finał","frazy":["id","id"]}: fraza z podkładem; "tu":["G#"] daje ramki na nutach, na których pracuje myśl
@@ -28885,6 +30496,7 @@ Nuta to próg.struna.wartość (struna 1 = najcieńsza, 4 = ćwierćnuta, 8 = ó
   };
   P.Ear.onNote = n => P.Input.emit({ src: 'mic', midi: n.midi, cents: n.cents, at: n.at });
   P.Ear.onHit = at => P.Input.beat(at);
+  P.Midi.onPedal = P.Input.noga;
   P.Midi.onNote = (m, vel, on, at) => {
     if (on) P.Input.emit({ src: 'midi', midi: m, vel, at });
   };
